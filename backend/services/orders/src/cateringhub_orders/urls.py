@@ -11,12 +11,16 @@ from .accounts.views import (
     RegisterView,
     SessionIdentityView,
 )
+from .sales.delivery import active_drivers, delivery_contact
 from .sales.views import MealViewSet, OrderViewSet, health, start_fulfillment
 
 router = DefaultRouter()
 router.register("menu", MealViewSet)
 router.register("orders", OrderViewSet, basename="order")
 urlpatterns = [
+    path("internal/fulfillment/drivers/", active_drivers),
+    path("internal/fulfillment/drivers/<uuid:driver_id>/", active_drivers),
+    path("internal/fulfillment/orders/<uuid:order_id>/contact/", delivery_contact),
     path("internal/fulfillment/orders/<uuid:order_id>/start/", start_fulfillment),
     path("api/orders/admin/", admin.site.urls),
     path("api/orders/v1/health/", health),

@@ -5,7 +5,14 @@ from django.shortcuts import get_object_or_404
 from .models import Order, OutboxEvent
 from .services import OrderConflict
 
-STARTED_STATUSES = {Order.Status.PREPARING, Order.Status.PREPARED, Order.Status.PACKED}
+STARTED_STATUSES = {
+    Order.Status.PREPARING,
+    Order.Status.PREPARED,
+    Order.Status.PACKED,
+    Order.Status.ASSIGNED,
+    Order.Status.DELIVERED,
+    Order.Status.FAILED,
+}
 
 
 def production_payload(order):

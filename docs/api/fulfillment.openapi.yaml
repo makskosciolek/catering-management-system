@@ -3,6 +3,181 @@ info:
   title: 'CateringHub: Realizacja'
   version: 0.1.0
 paths:
+  /api/fulfillment/v1/deliveries/:
+    get:
+      operationId: deliveries_list
+      parameters:
+      - in: query
+        name: delivery_date
+        schema:
+          type: string
+          format: date
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - deliveries
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDispatchOrderList'
+          description: ''
+  /api/fulfillment/v1/deliveries/{order_id}/assign/:
+    post:
+      operationId: deliveries_assign_create
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Token z odpowiedzi GET /api/orders/v1/auth/csrf/.
+        required: true
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - deliveries
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Assignment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Assignment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Assignment'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductionError'
+          description: Operacja nie pasuje do postępu zamówienia.
+  /api/fulfillment/v1/deliveries/{order_id}/contact/:
+    get:
+      operationId: deliveries_contact_retrieve
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - deliveries
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact'
+          description: ''
+  /api/fulfillment/v1/deliveries/{order_id}/result/:
+    post:
+      operationId: deliveries_result_create
+      parameters:
+      - in: header
+        name: X-CSRFToken
+        schema:
+          type: string
+        description: Token z odpowiedzi GET /api/orders/v1/auth/csrf/.
+        required: true
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - deliveries
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryResult'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeliveryResult'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeliveryResult'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductionError'
+          description: Operacja nie pasuje do postępu zamówienia.
+  /api/fulfillment/v1/deliveries/drivers/:
+    get:
+      operationId: deliveries_drivers_list
+      tags:
+      - deliveries
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Driver'
+          description: ''
+  /api/fulfillment/v1/deliveries/summary/:
+    get:
+      operationId: deliveries_summary_retrieve
+      parameters:
+      - in: query
+        name: delivery_date
+        schema:
+          type: string
+          format: date
+        required: true
+      tags:
+      - deliveries
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliverySummary'
+          description: ''
   /api/fulfillment/v1/health/:
     get:
       operationId: health_retrieve
@@ -188,6 +363,115 @@ paths:
           description: ''
 components:
   schemas:
+    Assignment:
+      type: object
+      properties:
+        driver_id:
+          type: string
+          format: uuid
+        previous_driver_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - driver_id
+    BlankEnum:
+      enum:
+      - ''
+    Contact:
+      type: object
+      properties:
+        delivery_address:
+          type: string
+        contact_phone:
+          type: string
+      required:
+      - contact_phone
+      - delivery_address
+    Delivery:
+      type: object
+      properties:
+        driver_id:
+          type: string
+          format: uuid
+          readOnly: true
+        outcome:
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/OutcomeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        completed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - completed_at
+      - driver_id
+      - outcome
+    DeliveryResult:
+      type: object
+      properties:
+        outcome:
+          $ref: '#/components/schemas/OutcomeEnum'
+      required:
+      - outcome
+    DeliverySummary:
+      type: object
+      properties:
+        unassigned:
+          type: integer
+        assigned:
+          type: integer
+        delivered:
+          type: integer
+        failed:
+          type: integer
+        early:
+          type: integer
+        on_time:
+          type: integer
+        late:
+          type: integer
+      required:
+      - assigned
+      - delivered
+      - early
+      - failed
+      - late
+      - on_time
+      - unassigned
+    DispatchOrder:
+      type: object
+      properties:
+        order_id:
+          type: string
+          format: uuid
+          readOnly: true
+        delivery_date:
+          type: string
+          format: date
+          readOnly: true
+        delivery:
+          allOf:
+          - $ref: '#/components/schemas/Delivery'
+          readOnly: true
+          nullable: true
+      required:
+      - delivery
+      - delivery_date
+      - order_id
+    Driver:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
     FulfillmentHealth:
       type: object
       properties:
@@ -209,6 +493,37 @@ components:
       required:
       - id
       - role
+    OutcomeEnum:
+      enum:
+      - delivered
+      - failed
+      type: string
+      description: |-
+        * `delivered` - Doręczone
+        * `failed` - Dostawa nieudana
+    PaginatedDispatchOrderList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DispatchOrder'
     PaginatedProductionOrderList:
       type: object
       required:

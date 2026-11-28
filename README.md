@@ -19,7 +19,7 @@ różne firmy kateringowe bez utrzymywania własnej infrastruktury IT.
 |---|---|---|
 | Zamówienia (`orders`) | Konta, menu, koszyk, zamówienia, historia klienta i statystyki sprzedaży | Działają obsługa zamówień, publikacja zdarzeń oraz liczniki zamówień i porcji. Wartość sprzedaży i popularność dań są planowane. |
 | Zasoby (`inventory`) | Przyjęcia składników, receptury, rezerwacje i planowanie zapotrzebowania | Panel obsługuje składniki, przyjęcia, receptury i ponowienia rezerwacji. Serwis rezerwuje składniki na podstawie zdarzeń zamówień. |
-| Realizacja (`fulfillment`) | Lista produkcyjna kuchni, przydział i obsługa dostaw oraz wskaźniki ich wykonania | API udostępnia plan produkcji dla wybranego dnia i obsługuje stany od rozpoczęcia do spakowania. Przydział dostaw i widok kuchni są kolejnymi etapami Raportu 1. |
+| Realizacja (`fulfillment`) | Lista produkcyjna kuchni, przydział i obsługa dostaw oraz wskaźniki ich wykonania | API obsługuje produkcję, ręczny przydział i wynik dostawy. Klient widzi postęp aż do zakończenia dostawy. |
 
 ### Role użytkowników
 
@@ -98,6 +98,15 @@ W API Realizacji wybierz datę dostawy przez `production/?delivery_date=RRRR-MM-
 Kuchnia używa operacji `start/`, `prepare/` i `pack/` dla wybranego zamówienia.
 Żądania zapisu wymagają nagłówka `X-CSRFToken` z `/api/orders/v1/auth/csrf/`.
 Po przygotowaniu Zasoby rozliczają składniki, a klient widzi postęp w zamówieniu.
+
+Pod `/api/fulfillment/v1/deliveries/` menedżer wybiera datę dostawy i widzi
+spakowane zamówienia. `drivers/` zwraca aktywnych kierowców. Operacja
+`{order_id}/assign/` przyjmuje `driver_id`. Przy zmianie przydziału wymaga
+także dotychczasowego `previous_driver_id`. Kierowca widzi wyłącznie swoje
+dostawy. Otwiera `{order_id}/contact/` i zapisuje przez `{order_id}/result/`
+wynik `delivered` lub `failed`. Po zapisaniu wyniku kontakt zostaje zamknięty.
+`summary/?delivery_date=RRRR-MM-DD` zestawia wyniki według planowanej daty.
+Dzień faktycznego doręczenia jest liczony w strefie Europe/Warsaw.
 
 Ctrl+C zatrzymuje procesy aplikacji. Logi znajdziesz w `.artifacts/dev/`.
 Jeśli chcesz zatrzymać też PostgreSQL i RabbitMQ, użyj `docker compose stop`.
@@ -188,7 +197,8 @@ cateringhub/
 - [x] Formularze składników, przyjęć i receptur oraz ponawianie rezerwacji w panelu
 - [x] API, baza i proces zdarzeń Realizacji
 - [x] API listy produkcyjnej, postęp kuchni i rozliczenie zapasu po przygotowaniu
-- [ ] Widok kuchni, przydział i wynik dostawy
+- [x] API przydziału, kontaktu kierowcy i zapisu wyniku dostawy
+- [ ] Widoki kuchni, dyspozytora i kierowcy
 - [ ] Wdrożenie
 
 [Spis rozdziałów raportu](docs/raport/README.md) ·

@@ -2,9 +2,11 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.routers import SimpleRouter
 
+from .operations.delivery_views import DeliveryViewSet
 from .operations.views import ProductionViewSet, health, session
 
 router = SimpleRouter(use_regex_path=False)
+router.register("deliveries", DeliveryViewSet, basename="deliveries")
 router.register("production", ProductionViewSet, basename="production")
 urlpatterns = [
     path("api/fulfillment/v1/health/", health),

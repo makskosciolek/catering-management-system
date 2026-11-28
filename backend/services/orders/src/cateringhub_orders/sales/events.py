@@ -1,4 +1,6 @@
 from cateringhub_core.messaging import (
+    DELIVERY_ASSIGNED,
+    DELIVERY_COMPLETED,
     ORDER_PACKED,
     ORDER_PREPARED,
     ORDER_READY_FOR_FULFILLMENT,
@@ -15,7 +17,10 @@ STOCK_STATUS = {
     STOCK_RESERVED: Order.Status.STOCK_RESERVED,
     STOCK_SHORTAGE: Order.Status.STOCK_SHORTAGE,
 }
+Status = Order.Status
+BEFORE_ASSIGNMENT = (Status.PREPARING, Status.PREPARED, Status.PACKED)
 PRODUCTION_PROGRESS = {
+    DELIVERY_ASSIGNED: (Status.ASSIGNED, BEFORE_ASSIGNMENT),
     ORDER_PREPARED: (Order.Status.PREPARED, (Order.Status.PREPARING,)),
     ORDER_PACKED: (Order.Status.PACKED, (Order.Status.PREPARING, Order.Status.PREPARED)),
 }
@@ -53,7 +58,13 @@ def apply_stock_result(event):
 
 @transaction.atomic
 def apply_production_result(event):
-    status, allowed_before = PRODUCTION_PROGRESS[event.type]
+    if event.type == DELIVERY_COMPLETED:
+        status = event.payload.get("outcome")
+        if status not in (Status.DELIVERED, Status.FAILED):
+            raise InvalidEvent("Nieprawidłowy wynik dostawy.")
+        allowed_before = (*BEFORE_ASSIGNMENT, Status.ASSIGNED)
+    else:
+        status, allowed_before = PRODUCTION_PROGRESS[event.type]
     if ProcessedEvent.objects.get_or_create(pk=event.id)[1]:
         Order.objects.filter(pk=event.order_id, status__in=allowed_before).update(status=status)
 
@@ -61,7 +72,7 @@ def apply_production_result(event):
 def apply_order_event(event):
     if event.type in STOCK_STATUS:
         apply_stock_result(event)
-    elif event.type in PRODUCTION_PROGRESS:
+    elif event.type in PRODUCTION_PROGRESS or event.type == DELIVERY_COMPLETED:
         apply_production_result(event)
     else:
         raise InvalidEvent("Zamówienia nie obsługują tego typu zdarzenia.")

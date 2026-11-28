@@ -692,6 +692,9 @@ components:
       - preparing
       - prepared
       - packed
+      - assigned
+      - delivered
+      - failed
       - cancelled
       type: string
       description: |-
@@ -701,6 +704,9 @@ components:
         * `preparing` - W przygotowaniu
         * `prepared` - Przygotowane
         * `packed` - Spakowane
+        * `assigned` - U kierowcy
+        * `delivered` - Doręczone
+        * `failed` - Dostawa nieudana
         * `cancelled` - Anulowane
     User:
       type: object

@@ -43,6 +43,9 @@ class Order(models.Model):
         PREPARING = "preparing", "W przygotowaniu"
         PREPARED = "prepared", "Przygotowane"
         PACKED = "packed", "Spakowane"
+        ASSIGNED = "assigned", "U kierowcy"
+        DELIVERED = "delivered", "Doręczone"
+        FAILED = "failed", "Dostawa nieudana"
         CANCELLED = "cancelled", "Anulowane"
 
     CANCELLABLE_STATUSES = frozenset(

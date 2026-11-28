@@ -17,6 +17,28 @@ class FulfillmentOrder(models.Model):
     status = models.CharField(max_length=24, choices=Status.choices, default=Status.READY)
 
 
+class Delivery(models.Model):
+    class Outcome(models.TextChoices):
+        DELIVERED = "delivered", "Doręczone"
+        FAILED = "failed", "Dostawa nieudana"
+
+    order = models.OneToOneField(FulfillmentOrder, on_delete=models.PROTECT, primary_key=True)
+    driver_id = models.UUIDField(db_index=True)
+    outcome = models.CharField(max_length=12, choices=Outcome.choices, blank=True, default="")
+    completed_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(outcome="", completed_at__isnull=True)
+                    | models.Q(outcome__in=["delivered", "failed"], completed_at__isnull=False)
+                ),
+                name="delivery_outcome_matches_completion",
+            )
+        ]
+
+
 class ProcessedEvent(models.Model):
     id = models.UUIDField(primary_key=True, editable=False)
     received_at = models.DateTimeField(auto_now_add=True)

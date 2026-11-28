@@ -403,10 +403,13 @@ export interface components {
          *     * `preparing` - W przygotowaniu
          *     * `prepared` - Przygotowane
          *     * `packed` - Spakowane
+         *     * `assigned` - U kierowcy
+         *     * `delivered` - Doręczone
+         *     * `failed` - Dostawa nieudana
          *     * `cancelled` - Anulowane
          * @enum {string}
          */
-        StatusEnum: "submitted" | "stock_reserved" | "stock_shortage" | "preparing" | "prepared" | "packed" | "cancelled";
+        StatusEnum: "submitted" | "stock_reserved" | "stock_shortage" | "preparing" | "prepared" | "packed" | "assigned" | "delivered" | "failed" | "cancelled";
         User: {
             /** Format: uuid */
             readonly id: string;

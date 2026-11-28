@@ -1,42 +1,13 @@
 from datetime import date, timedelta
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 import pytest
-from cateringhub_core.config import JWT_COOKIE_NAME
 from cateringhub_core.messaging import ORDER_PACKED, ORDER_PREPARED
-from cateringhub_core.session import SessionIdentity
 from cateringhub_fulfillment.operations.models import FulfillmentOrder, OutboxEvent
-from django.conf import settings
-from django.http import HttpRequest
-from django.middleware.csrf import get_token
-from rest_framework.test import APIClient
-from rest_framework_simplejwt.tokens import AccessToken
 
 BASE = "/api/fulfillment/v1/production/"
 DAY = date(2026, 12, 1)
 Status = FulfillmentOrder.Status
-
-
-@pytest.fixture
-def sign_in(monkeypatch):
-    def lookup(raw_token):
-        token = AccessToken(raw_token)
-        return SessionIdentity(UUID(token["user_id"]), token["role"])
-
-    monkeypatch.setattr("cateringhub_core.session.check_session", lookup)
-
-    def login(role):
-        token = AccessToken()
-        token["user_id"] = str(uuid4())
-        token["role"] = role
-        request = HttpRequest()
-        csrf_token = get_token(request)
-        client = APIClient(enforce_csrf_checks=True)
-        client.cookies[JWT_COOKIE_NAME] = str(token)
-        client.cookies[settings.CSRF_COOKIE_NAME] = request.META["CSRF_COOKIE"]
-        return client, {"HTTP_X_CSRFTOKEN": csrf_token}
-
-    return login
 
 
 @pytest.mark.django_db
@@ -101,7 +72,7 @@ def test_orders_timeout_leaves_production_start_retryable(sign_in, monkeypatch):
     def timeout(*args, **kwargs):
         raise TimeoutError
 
-    monkeypatch.setattr("cateringhub_fulfillment.operations.production.urlopen", timeout)
+    monkeypatch.setattr("cateringhub_fulfillment.operations.orders_client.urlopen", timeout)
     assert kitchen.post(f"{BASE}{order.pk}/start/", **csrf).status_code == 503
     order.refresh_from_db()
     assert order.status == Status.READY

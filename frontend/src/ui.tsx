@@ -127,6 +127,9 @@ const orderStatus: Record<Order['status'], { label: string; tone: StatusTone }> 
   preparing: { label: 'W przygotowaniu', tone: 'pending' },
   prepared: { label: 'Przygotowane', tone: 'ok' },
   packed: { label: 'Spakowane', tone: 'ok' },
+  assigned: { label: 'U kierowcy', tone: 'pending' },
+  delivered: { label: 'Doręczone', tone: 'ok' },
+  failed: { label: 'Dostawa nieudana', tone: 'warning' },
   cancelled: { label: 'Anulowane', tone: 'neutral' },
 }
 
