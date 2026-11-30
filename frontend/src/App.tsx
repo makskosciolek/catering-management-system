@@ -11,7 +11,16 @@ import {
   useNavigate,
 } from 'react-router'
 import { api, type User } from './api/client'
-import { canViewOrders, canViewWarehouse, homeFor, sessionKey, useSession } from './session'
+import {
+  canViewDeliveries,
+  canViewKitchen,
+  canViewOrders,
+  canViewWarehouse,
+  homeFor,
+  sessionKey,
+  useSession,
+} from './session'
+import { KitchenPage, DeliveriesPage } from './fulfillment-pages'
 import { AuthPage, ProfilePage } from './auth-pages'
 import { MenuPage, type Basket } from './menu-page'
 import { OrderDetailPage, OrdersPage } from './orders-pages'
@@ -23,6 +32,8 @@ import styles from './app.module.css'
 const pageLabels = new Map([
   ['orders', 'Zamówienia'],
   ['warehouse', 'Magazyn'],
+  ['kitchen', 'Kuchnia'],
+  ['deliveries', 'Dostawy'],
   ['profile', 'Mój profil'],
   ['login', 'Konto'],
   ['register', 'Konto'],
@@ -31,7 +42,7 @@ const pageLabels = new Map([
 function Layout({ quantity, clearBasket }: { quantity: number; clearBasket: () => void }) {
   const session = useSession()
   const user = session.data
-  const staff = canViewWarehouse(user)
+  const staff = Boolean(user && user.role !== 'customer')
   const navigate = useNavigate()
   const location = useLocation()
   const queryClient = useQueryClient()
@@ -72,10 +83,22 @@ function Layout({ quantity, clearBasket }: { quantity: number; clearBasket: () =
                 Zamówienia
               </NavLink>
             )}
-            {staff && (
+            {canViewWarehouse(user) && (
               <NavLink to="/warehouse">
                 <Icon name="warehouse" />
                 Magazyn
+              </NavLink>
+            )}
+            {canViewKitchen(user) && (
+              <NavLink to="/kitchen">
+                <Icon name="main" />
+                Kuchnia
+              </NavLink>
+            )}
+            {canViewDeliveries(user) && (
+              <NavLink to="/deliveries">
+                <Icon name="location" />
+                Dostawy
               </NavLink>
             )}
             {user && (
@@ -196,6 +219,22 @@ export function App() {
           path="/menu"
           element={
             <MenuPage basket={basket} changeQuantity={changeQuantity} clearBasket={clearBasket} />
+          }
+        />
+        <Route
+          path="/kitchen"
+          element={
+            <Protected allows={canViewKitchen}>
+              <KitchenPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="/deliveries"
+          element={
+            <Protected allows={canViewDeliveries}>
+              <DeliveriesPage />
+            </Protected>
           }
         />
         <Route path="/login" element={<AuthPage key="login" mode="login" />} />

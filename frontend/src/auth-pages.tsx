@@ -116,6 +116,8 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                   ['klient', 'Dane klienta'],
                   ['magazyn', 'Dane magazyniera'],
                   ['manager', 'Dane menedżera'],
+                  ['kuchnia', 'Dane kuchni'],
+                  ['kierowca', 'Dane kierowcy'],
                 ] as const
               ).map(([account, label]) => (
                 <button

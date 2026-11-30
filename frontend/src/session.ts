@@ -24,7 +24,17 @@ export function canEditWarehouse(user: User) {
   return user.role === 'warehouse' || user.role === 'admin'
 }
 
+export function canViewKitchen(user: User | null | undefined) {
+  return canViewWarehouse(user) || user?.role === 'kitchen'
+}
+
+export function canViewDeliveries(user: User | null | undefined) {
+  return isManagement(user) || user?.role === 'driver'
+}
+
 export function homeFor(user: User | null | undefined) {
+  if (user?.role === 'kitchen') return '/kitchen'
+  if (user?.role === 'driver') return '/deliveries'
   if (user?.role === 'warehouse') return '/warehouse'
   return isManagement(user) ? '/orders' : '/menu'
 }

@@ -1,23 +1,11 @@
-import { expect, test, type APIRequestContext } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { csrfHeaders, signIn } from './session'
 import type { Meal, Order } from '../src/api/client'
 import type { Ingredient, Reservation } from '../src/api/inventory-client'
 
 const orders = '/api/orders/v1'
 const fulfillment = '/api/fulfillment/v1'
 const inventory = '/api/inventory/v1'
-
-async function csrfHeaders(request: APIRequestContext) {
-  const { csrfToken } = await (await request.get(orders + '/auth/csrf/')).json()
-  return { 'X-CSRFToken': csrfToken }
-}
-
-async function signIn(request: APIRequestContext, email: string, password = 'SmakBox-demo-2026!') {
-  const login = await request.post(orders + '/auth/login/', {
-    headers: await csrfHeaders(request),
-    data: { email, password },
-  })
-  expect(login.ok()).toBeTruthy()
-}
 
 test('Realizacja sprawdza aktualną sesję z Zamówień', async ({ request }) => {
   const health = await request.get(fulfillment + '/health/')

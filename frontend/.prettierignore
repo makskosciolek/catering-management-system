@@ -1,2 +1,3 @@
 src/api/schema.d.ts
 src/api/inventory-schema.d.ts
+src/api/fulfillment-schema.d.ts

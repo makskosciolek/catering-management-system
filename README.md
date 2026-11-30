@@ -32,9 +32,9 @@ różne firmy kateringowe bez utrzymywania własnej infrastruktury IT.
 | Menedżer | Przegląda zamówienia, podsumowanie i dane Zasobów. Docelowo także koordynuje dostawy, personel i planowanie. |
 | Administrator | Zarządza kontami, rolami i menu w panelu Django. Ma dostęp do odczytu i zapisu w panelu Magazyn. |
 
-Prototyp obsługuje jedną fikcyjną firmę, SmakBox. Obecnie dostępne są widoki
-klienta, menedżera i magazyniera oraz panel Django administratora. Tabela
-uwzględnia również planowane role operacyjne.
+Prototyp obsługuje jedną fikcyjną firmę, SmakBox. Po zalogowaniu kuchnia trafia
+do planu produkcji, a kierowca do własnych dostaw. Menedżer przechodzi z panelu
+zamówień do zakładki **Dostawy**, wybiera dzień i przydziela spakowane zamówienia.
 
 ## Technologie
 
@@ -63,8 +63,8 @@ Pierwsze polecenie przygotowuje lokalny plik `.env`, uruchamia PostgreSQL
 i RabbitMQ, instaluje zależności, stosuje migracje i ładuje fikcyjne dane.
 Drugie uruchamia API i proces obsługi zdarzeń trzech serwisów oraz Vite. Otwórz
 [CateringHub](http://localhost:5173/). Na ekranie logowania przyciski
-**Dane klienta**, **Dane menedżera** i **Dane magazyniera** uzupełniają lokalne
-dane demonstracyjne.
+z nazwami ról uzupełniają dane demonstracyjne klienta, menedżera, magazyniera,
+kuchni lub kierowcy.
 
 W zakładce **Magazyn** widać zapas fizyczny, ilość zarezerwowaną, dostępny
 zapas i próg minimalny. Można wyświetlić tylko składniki poniżej minimum
@@ -198,7 +198,7 @@ cateringhub/
 - [x] API, baza i proces zdarzeń Realizacji
 - [x] API listy produkcyjnej, postęp kuchni i rozliczenie zapasu po przygotowaniu
 - [x] API przydziału, kontaktu kierowcy i zapisu wyniku dostawy
-- [ ] Widoki kuchni, dyspozytora i kierowcy
+- [x] Widoki kuchni, przydziału i własnych dostaw kierowcy
 - [ ] Wdrożenie
 
 [Spis rozdziałów raportu](docs/raport/README.md) ·
