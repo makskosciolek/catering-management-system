@@ -29,6 +29,10 @@ kateringowe, które nie posiadają własnego działu IT ani infrastruktury serwe
 Planowanie zapotrzebowania, prognozy popytu, pełniejsze statystyki sprzedaży
 i planowanie obsady należą do dalszego rozwoju produktu.
 
+W Raporcie 1 kryterium odbioru obejmuje dwa zakończenia tego samego procesu.
+Po przydziale kierowca zapisuje doręczenie albo nieudaną dostawę. Klient widzi
+wynik przy swoim zamówieniu, a menedżer w zestawieniu dla planowanego dnia.
+
 ## 2.2 Oczekiwane rezultaty
 
 Rezultatem projektu będą: działająca aplikacja webowa (część kliencka i panel

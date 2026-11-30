@@ -110,7 +110,7 @@ function KitchenOrder({ order, editable }: { order: ProductionOrder; editable: b
       <ul className={board.items}>
         {order.items.map((item) => (
           <li key={item.meal_id}>
-            {item.meal_name} · {item.quantity} porcji
+            {item.meal_name} × {item.quantity}
           </li>
         ))}
       </ul>
@@ -169,7 +169,7 @@ export function KitchenPage() {
               />
             ))}
           </div>
-          {list.data.count > 0 && (
+          {(list.data.next || list.data.previous) && (
             <PageControls
               page={day.page}
               data={list.data}
@@ -387,7 +387,7 @@ export function DeliveriesPage() {
               )
             })}
           </div>
-          {list.data.count > 0 && (
+          {(list.data.next || list.data.previous) && (
             <PageControls page={day.page} data={list.data} label="dostaw" onChange={day.setPage} />
           )}
         </>

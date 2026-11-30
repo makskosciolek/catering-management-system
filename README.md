@@ -29,7 +29,7 @@ różne firmy kateringowe bez utrzymywania własnej infrastruktury IT.
 | Magazynier | Stany i historia przyjęć, dodawanie składników, zapisywanie przyjęć i receptur oraz ponawianie rezerwacji. |
 | Pracownik kuchni | Lista produkcyjna, zmiana statusu przygotowania zamówień |
 | Kierowca | Przydzielone dostawy, zmiana statusu dostawy |
-| Menedżer | Przegląda zamówienia, podsumowanie i dane Zasobów. Docelowo także koordynuje dostawy, personel i planowanie. |
+| Menedżer | Przegląda zamówienia, podsumowanie i dane Zasobów. Przydziela kierowców i sprawdza wyniki dostaw dla wybranego dnia. |
 | Administrator | Zarządza kontami, rolami i menu w panelu Django. Ma dostęp do odczytu i zapisu w panelu Magazyn. |
 
 Prototyp obsługuje jedną fikcyjną firmę, SmakBox. Po zalogowaniu kuchnia trafia
@@ -90,7 +90,8 @@ zapis przed kolejną próbą.
 [panel Django](http://localhost:8001/api/orders/admin/) działają po uruchomieniu
 aplikacji. Polecenie `seed_demo` tworzy też lokalne konta
 `kuchnia@smakbox.example` i `kierowca@smakbox.example` z tym samym hasłem co
-pozostałe konta demonstracyjne. Punkt `/api/fulfillment/v1/session/` zwraca
+pozostałe konta demonstracyjne. Drugie konto `kierowca2@smakbox.example` pozwala
+sprawdzić zmianę przydziału i prywatność danych dostawy. Punkt `/api/fulfillment/v1/session/` zwraca
 aktualną rolę zalogowanego pracownika uprawnionego do Realizacji.
 
 W API Realizacji wybierz datę dostawy przez `production/?delivery_date=RRRR-MM-DD`.

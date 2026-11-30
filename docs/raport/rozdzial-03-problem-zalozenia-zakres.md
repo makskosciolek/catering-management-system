@@ -170,7 +170,7 @@ oprogramowania na dzierżawionej infrastrukturze chmurowej (IaaS). Uzasadnienie:
 Architektura systemu zostanie zaprojektowana tak, aby ten sam produkt mógł zostać
 także zainstalowany na infrastrukturze pojedynczej, dużej firmy kateringowej
 (wariant wdrożenia lokalnego). Warianty infrastruktury opisano w rozdziale 6.
-Wdrożeniem pilotażowym prototypu jest jedna firma – SmakBox; obsługa wielu firm
+Środowisko demonstracyjne zawiera dane jednej firmy, SmakBox. Obsługa wielu firm
 (wielodostępność, ang. multi-tenancy) jest przewidziana w dalszym rozwoju produktu.
 
 ## 3.4 Zakres produktu
@@ -178,16 +178,17 @@ Wdrożeniem pilotażowym prototypu jest jedna firma – SmakBox; obsługa wielu 
 ### 3.4.1 Moduły systemu
 
 Pełny system obejmuje moduły odpowiadające funkcjom głównym działalności firmy
-kateringowej. Tabela wskazuje zakres zaplanowany w prototypie. Stan
+kateringowej. Tabela wskazuje zakres prototypu po etapie 26. Stan
 implementacji poszczególnych funkcji opisano w rozdziałach 5 i 8.
 
 | Moduł | Opis | Realizacja w prototypie |
 |---|---|---|
 | Obsługa klienta | Portal klienta: rejestracja, logowanie, menu i diety, składanie i przegląd zamówień | Tak |
-| Zarządzanie relacjami z klientami (CRM) | Profil klienta, historia zamówień, preferencje, alergeny, reklamacje | Częściowo (profil, historia, alergeny) |
+| Zarządzanie relacjami z klientami (CRM) | Profil klienta, historia zamówień, preferencje, alergeny, reklamacje | Częściowo (profil i historia zamówień) |
 | Planowanie operacyjne | Lista produkcyjna dla kuchni na wybrany dzień, statusy przygotowania | Tak |
 | Dostawy | Ręczny przydział kierowcom, statusy i dzienne podsumowanie dostaw w Realizacji | Tak, przydział według stref przewidziano w dalszym rozwoju |
 | Statystyki sprzedaży | Podsumowania zamówień, porcji i sprzedaży oraz popularność dań w Zamówieniach | Częściowo (liczba zamówień i porcji) |
+| Magazyn | Ewidencja składników, przyjęcia, receptury i rezerwacje | Tak, także ponowienie po uzupełnieniu braku i rozliczenie po przygotowaniu |
 | Planowanie zapotrzebowania | Wyliczanie ilości składników z zamówionych porcji i receptur, a następnie z prognoz popytu | Dalszy rozwój |
 | Zarządzanie personelem | Konta pracowników, role, grafiki i wyznaczanie obsady | Częściowo (konta i role) |
 | Zarządzanie relacjami z dostawcami | Katalog dostawców, zamówienia składników | Nie (opis w architekturze) |
@@ -200,7 +201,7 @@ implementacji poszczególnych funkcji opisano w rozdziałach 5 i 8.
 - **Panel pracowników (frontend)** – interfejs dla pracowników kuchni, kierowców,
   menedżerów i administratorów, z dostępem zależnym od roli.
 - **Backend (REST API).** Zamówienia odpowiadają za konta, zamówienia i statystyki sprzedaży.
-  Zasoby obsługują magazyn i planowanie zapotrzebowania. Realizacja obsługuje kuchnię,
+  Zasoby obsługują magazyn, receptury i rezerwacje. Realizacja obsługuje kuchnię,
   dostawy i ich wskaźniki. Serwisy przekazują zdarzenia biznesowe przez RabbitMQ.
 - **Bazy danych.** Każdy z trzech mikroserwisów ma własną bazę PostgreSQL.
 - **Kolejka komunikatów** – przekazywanie zdarzeń między modułami i wykonywanie
@@ -208,8 +209,7 @@ implementacji poszczególnych funkcji opisano w rozdziałach 5 i 8.
 
 ### 3.4.3 Poza zakresem prototypu
 
-- rzeczywiste płatności online (w prototypie symulowane, docelowo integracja
-  z zewnętrznym operatorem płatności);
+- płatności online oraz integracja z operatorem płatności;
 - przydział dostaw według stref i optymalizacja tras z wykorzystaniem map;
 - natywna aplikacja mobilna (zastąpiona responsywnym interfejsem webowym);
 - obsługa wielu firm kateringowych w jednej instancji systemu.

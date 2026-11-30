@@ -115,7 +115,7 @@ a API jest zgłaszana już na etapie kompilacji.
 Narzędzia uzupełniające:
 
 - **Vite** – szybkie uruchamianie i budowanie aplikacji; w środowisku
-  deweloperskim przekierowuje żądania `/api/orders` do serwisu zamówień;
+  deweloperskim kieruje ruch do trzech API według prefiksu ścieżki;
 - **React Router** – nawigacja między widokami aplikacji jednostronicowej;
 - **TanStack Query** – pobieranie danych z API, pamięć podręczna, obsługa
   stanów ładowania i błędów.
@@ -129,14 +129,15 @@ Narzędzia uzupełniające:
 | **Token JWT w ciasteczku `HttpOnly` + ochrona CSRF** | Serwisy weryfikują token samodzielnie; token niedostępny dla skryptów | Wymaga ochrony CSRF |
 
 Wybrano trzecie rozwiązanie. Token zawiera rolę użytkownika i jest ważny przez
-godzinę, a każdy serwis może go zweryfikować bez odpytywania wspólnej bazy, co
-pasuje do architektury z rozdziału 6. Hasła są zapisywane jako skróty
+godzinę. Zasoby i Realizacja sprawdzają aktualną tożsamość i rolę w Zamówieniach.
+Przy pobraniu kontaktu Realizacja podpisuje krótkotrwałe potwierdzenie przydziału
+powiązane z identyfikatorami zamówienia i kierowcy. Hasła są zapisywane jako skróty
 **Argon2**, czyli algorytmem obecnie zalecanym do przechowywania haseł.
 
 ## 7.7 Kontrakt API: OpenAPI
 
 Specyfikacja interfejsu jest generowana z kodu przez `drf-spectacular`
-i zapisywana w repozytorium (`docs/api/orders.openapi.yaml`). Służy jako
+i zapisywana w repozytorium (trzy pliki YAML w `docs/api/`). Służy jako
 dokumentacja (interfejs Swagger UI), jako źródło typów dla frontendu oraz jako
 kontrakt, którego zmiany są widoczne w historii repozytorium. Spełnia to
 wymaganie NFR-12.

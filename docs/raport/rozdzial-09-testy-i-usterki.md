@@ -48,8 +48,31 @@ i rozpoczęcia produkcji. W scenariuszu integracyjnym klient zobaczył
 stany do spakowania, a dwukrotne żądanie przygotowania pomniejszyło
 zapas fizyczny o ilość z rezerwacji tylko raz.
 
-Do sprawdzenia pozostają przydział i wynik dostawy, obciążenie,
-odtwarzanie bazy i skalowanie systemowe interfejsu.
+### Odbiór etapów 24–26, 27 listopada 2026
+
+Polecenie `node scripts/test-e2e.mjs --backend` z `PW_BROWSER_CHANNEL=chrome`
+uruchomiło trzy API i trzy procesy zdarzeń z osobnymi bazami PostgreSQL i brokerem
+RabbitMQ. Testy działały na świeżych danych demonstracyjnych. Przeszły 33 testy
+Zamówień, 21 Zasobów, 11 Realizacji i 17 scenariuszy Playwright. Kontrole Django
+dla trzech serwisów potwierdziły zgodność modeli i migracji. Wygenerowane opisy
+OpenAPI trzech serwisów były zgodne z plikami w repozytorium. Przeszły Ruff,
+TypeScript, ESLint, Prettier i budowa produkcyjna frontendu.
+
+| Wymaganie | Próba i obserwowany wynik |
+|---|---|
+| FR-20 | Po rezerwacji kuchnia zobaczyła zamówienie na wybrany dzień i porcje według dań. Test API obejmuje sumę z więcej niż jednej strony. |
+| FR-21 | Kuchnia rozpoczęła przygotowanie i spakowała posiłek. Test wyścigu z anulowaniem dopuścił jedną operację. Powtórne przyjęcie zdarzenia przygotowania rozliczyło zapas raz. |
+| FR-22 (częściowo) | Menedżer wybrał aktywnego kierowcę. Testy API odrzuciły nieaktualny przydział i zmianę po zakończeniu dostawy. Przydział według stref pozostaje w dalszym rozwoju. |
+| FR-23 | W dwóch osobnych przebiegach kierowca zapisał doręczenie i nieudaną dostawę. Menedżer zobaczył odpowiedni licznik. Drugi zalogowany kierowca otrzymał 404 przy odczycie kontaktu i próbie zapisu wyniku. |
+| FR-24 | Klient zobaczył spakowanie, przydział i końcowy wynik. Test konsumenta dostarczył wynik przed przydziałem i powtórzył komunikat. Końcowy status klienta pozostał poprawny. |
+
+W Chrome sprawdzono panel kuchni i przydział przy 1280 px oraz dane kontaktowe,
+odnośnik telefoniczny i oba przyciski wyniku przy 375 px. Otwarta dostawa mieściła
+się na ekranie telefonu bez przewijania w poziomie. Scenariusz magazynu objął brak
+składników, uzupełnienie i ponowienie rezerwacji.
+
+Do osobnych prób pozostają obciążenie, odtwarzanie bazy oraz skalowanie
+systemowe interfejsu. Wyniki funkcjonalne dotyczą lokalnego środowiska testowego.
 
 ## 9.2 Rejestr usterek
 
@@ -69,3 +92,5 @@ odtwarzanie bazy i skalowanie systemowe interfejsu.
 | U-12 | Uruchomienie testów w GitHub Actions po zmianie odświeżania panelu zamówień | Aby zmniejszyć liczbę żądań, lista i szczegóły zamówień odświeżały się co 30 sekund, gdy żadne zamówienie nie czekało na magazyn. Test „po utracie sesji panel ukrywa zapisane dane” wykazał, że po wylogowaniu w innym miejscu dane zamówień pozostawały widoczne do 30 sekund, zamiast zniknąć po kilku sekundach. |
 | U-13 | Pierwszy pełny przebieg po dodaniu testów magazynu | Wszystkie przeglądarki testowe logowały się z jednego adresu. Po dziesięciu logowaniach w ciągu minuty serwer zwrócił `429`. Dwa scenariusze zakończyły się na ekranie logowania. |
 | U-14 | Oględziny formularza przyjęcia w Chrome przy szerokości 390 px | Pola składnika i ilości dzieliły jeden wiersz. Pole wyboru przycinało nazwę dłuższego składnika. |
+| U-15 | Sprawdzenie schematu dostaw po wygenerowaniu OpenAPI | Odczyt przydzielonej dostawy zwracał pusty wynik przed doręczeniem, a typ odczytu dopuszczał wyłącznie wyniki końcowe. |
+| U-16 | Oględziny kart kuchni i kierowcy w Chrome | Pojedyncza porcja miała etykietę „1 porcji”, a jednostronicowa lista wyświetlała dwa nieaktywne przyciski nawigacji. |

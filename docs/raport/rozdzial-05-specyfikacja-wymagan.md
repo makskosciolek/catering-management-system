@@ -13,11 +13,11 @@ systemu na elementy strukturalne architektury opisane w rozdziale 6.
 | F-02 | Zarządzanie relacjami z klientami (CRM) | Profil klienta, dane kontaktowe, historia zamówień, alergeny i preferencje, reklamacje | Serwis zamówień (`orders`) | Częściowo: profil i historia |
 | F-03 | Planowanie zasobów | Stany magazynowe, przyjęcia, receptury, rezerwacje i zapotrzebowanie | Zasoby (`inventory`) | Działają ewidencja składników, przyjęcia, receptury i rezerwacje. Planowanie zapotrzebowania przewidziano w dalszym rozwoju. |
 | F-04 | Zarządzanie relacjami z dostawcami | Katalog dostawców, zamówienia składników, kontrola dostaw surowców | Zasoby (`inventory`) | Przyjęcia zawierają nazwę dostawcy. Katalog i zamówienia składników należą do wizji pełnego produktu. |
-| F-05 | Planowanie operacyjne | Lista produkcyjna dla kuchni na wybrany dzień, statusy przygotowania posiłków | Serwis realizacji (`fulfillment`) | Działa API. Widok kuchni zaplanowano w etapie 25 Raportu 1. |
-| F-06 | Dostawy | Przydział kierowcom, statusy i potwierdzenie doręczenia | Realizacja (`fulfillment`) | Ręczny przydział i wynik dostawy zaplanowano w raporcie 1. Strefy przewidziano w dalszym rozwoju. |
+| F-05 | Planowanie operacyjne | Lista produkcyjna dla kuchni na wybrany dzień, statusy przygotowania posiłków | Serwis realizacji (`fulfillment`) | Kuchnia wybiera dzień, odczytuje sumy porcji i zapisuje postęp. |
+| F-06 | Dostawy | Przydział kierowcom, statusy i potwierdzenie doręczenia | Realizacja (`fulfillment`) | Działają ręczny przydział i zapis wyniku dostawy. Strefy przewidziano w dalszym rozwoju. |
 | F-07 | Zarządzanie personelem | Konta pracowników, role, grafik i wyznaczanie obsady | Zamówienia (`orders`) obsługują konta i role | Konta i role działają. Grafiki i planowanie obsady należą do wizji pełnego produktu. |
 | F-08 | Księgowość | Faktury, płatności, rozliczenia z klientami i dostawcami | Integracja z zewnętrznym systemem księgowym | Opis w architekturze |
-| F-09 | Analiza statystyk | Liczba zamówień i porcji, wartość sprzedaży, popularność dań oraz liczba i terminowość dostaw | Zamówienia (sprzedaż), Realizacja (dostawy) | Działa podsumowanie zamówień i porcji. Dzienne wyniki dostaw zaplanowano w raporcie 1. Wartość sprzedaży i popularność dań przewidziano w dalszym rozwoju. |
+| F-09 | Analiza statystyk | Liczba zamówień i porcji, wartość sprzedaży, popularność dań oraz liczba i terminowość dostaw | Zamówienia (sprzedaż), Realizacja (dostawy) | Działa podsumowanie zamówień i porcji. Realizacja zestawia dzienne wyniki i terminowość dostaw. Wartość sprzedaży i popularność dań przewidziano w dalszym rozwoju. |
 | F-10 | Prognozy | Prognoza zamówień i porcji oraz wyliczenie zapotrzebowania na składniki według receptur | Moduł planowania w Zasobach (`inventory`) | Dalszy rozwój |
 
 Zakres zaliczeniowy obejmuje obsługę klienta i zamówień (F-01, część F-02),
@@ -61,8 +61,9 @@ Macierz uprawnień (T – pełny dostęp, W – tylko własne dane, O – tylko 
 | Konta i role użytkowników | – | – | – | – | O | T |
 
 W prototypie działają menu, zamówienia, podsumowania, profile oraz panel Magazyn.
-API listy produkcyjnej sprawdza role według tabeli. Uprawnienia do dostaw
-i prognoz opisują stan docelowy.
+Lista produkcyjna, przydział i zapis wyniku sprawdzają aktualną rolę w API.
+Kierowca ma dostęp do kontaktu przy swojej otwartej dostawie. Uprawnienia do
+planowania i prognoz opisują dalszy rozwój.
 
 ## 5.3 Interesariusze
 
@@ -128,11 +129,11 @@ przeglądają wykaz sprzętu i akcesoriów używanych w kuchni oraz przy dostawa
 
 | ID | Nazwa | Opis | Status |
 |---|---|---|---|
-| FR-20 | Lista produkcyjna | Dla wybranej daty dostawy kuchnia widzi sumę porcji każdego dania i listę zamówień z rezerwacją. | Z (API), P (widok kuchni) |
-| FR-21 | Statusy przygotowania | Pracownik kuchni rozpoczyna produkcję, a następnie oznacza zamówienie jako przygotowane i spakowane. | Z (API), P (widok kuchni) |
-| FR-22 | Przydział dostaw | Menedżer przydziela zamówienia kierowcom według stref dostaw. | P |
-| FR-23 | Realizacja dostawy | Kierowca widzi przydzielone dostawy i oznacza je jako doręczone lub nieudane. Realizacja zestawia te wyniki dla menedżera i porównuje datę doręczenia z datą planowaną. | P |
-| FR-24 | Status dla klienta | Klient widzi aktualny status zamówienia na każdym etapie realizacji. | Z do spakowania, P dla dostawy |
+| FR-20 | Lista produkcyjna | Dla wybranej daty dostawy kuchnia widzi sumę porcji każdego dania i listę zamówień z rezerwacją. | Z (API i panel kuchni) |
+| FR-21 | Statusy przygotowania | Pracownik kuchni rozpoczyna produkcję, a następnie oznacza zamówienie jako przygotowane i spakowane. | Z (API i panel kuchni) |
+| FR-22 | Przydział dostaw | Menedżer przydziela zamówienia kierowcom według stref dostaw. | Częściowo. Ręczny przydział działa, strefy pozostają w dalszym rozwoju. |
+| FR-23 | Realizacja dostawy | Kierowca widzi przydzielone dostawy i oznacza je jako doręczone lub nieudane. Realizacja zestawia te wyniki dla menedżera i porównuje datę doręczenia z datą planowaną. | Z |
+| FR-24 | Status dla klienta | Klient widzi aktualny status zamówienia na każdym etapie realizacji. | Z |
 
 ### 5.4.6 Statystyki, prognozy i raportowanie
 
@@ -180,7 +181,7 @@ przeglądają wykaz sprzętu i akcesoriów używanych w kuchni oraz przy dostawa
 
 | ID | Rodzaj | Ograniczenie | Wpływ na projekt |
 |---|---|---|---|
-| C-01 | Czasowe | Trzy terminy raportów (01.12.2026, 15.12.2026, 12.01.2027) | Pierwszy raport dokumentuje obsługę klienta i zamówień. |
+| C-01 | Czasowe | Trzy terminy raportów (01.12.2026, 15.12.2026, 12.01.2027) | Pierwszy raport dokumentuje proces od koszyka do wyniku dostawy. |
 | C-02 | Zasobowe | Dwuosobowy zespół projektowy | Realizacja trzech obszarów funkcjonalnych, pozostałe tylko w architekturze |
 | C-03 | Budżetowe | Brak budżetu na licencje i płatne usługi | Wyłącznie technologie open source; środowisko uruchamiane lokalnie w kontenerach |
 | C-04 | Technologiczne | Uzgodniony stos: Python, Django, React, PostgreSQL, RabbitMQ | Architektura dobrana do możliwości tych narzędzi |
@@ -198,7 +199,7 @@ P × S: 1–6 niskie, 7–14 średnie, 15–25 wysokie.
 
 | ID | Ryzyko | P | S | Poziom | Działania zapobiegawcze i plan awaryjny |
 |---|---|---|---|---|---|
-| R-01 | Niedotrzymanie terminu raportu przez zbyt szeroki zakres | 4 | 4 | 16 – wysokie | Podział na etapy, priorytet dla jednej funkcji na raport, cotygodniowa kontrola postępu |
+| R-01 | Niedotrzymanie terminu raportu przez zbyt szeroki zakres | 4 | 4 | 16 – wysokie | Podział na etapy, wspólny scenariusz odbioru trzech serwisów w Raporcie 1, cotygodniowa kontrola postępu |
 | R-02 | Rozbieżność między dokumentacją a kodem | 3 | 3 | 9 – średnie | Dokumentacja w tym samym repozytorium co kod, przegląd rozdziałów przy każdej zmianie architektury |
 | R-03 | Złożoność architektury rozproszonej przerasta zespół | 3 | 4 | 12 – średnie | Tylko trzy serwisy, wspólne narzędzia i szablon serwisu, jeden mechanizm komunikacji |
 | R-04 | Utrata lub zdublowanie zdarzenia między serwisami | 2 | 5 | 10 – średnie | Zapis zdarzeń w bazie przed publikacją, potwierdzenia dostarczenia, identyfikator zdarzenia do wykrywania duplikatów, kolejka dead letter |
@@ -229,8 +230,10 @@ flowchart LR
         uc4("Przegląd własnych zamówień")
         uc5("Edycja profilu")
         uc6("Podgląd stanów i rezerwacji")
-        uc7("Lista produkcyjna (plan)")
-        uc8("Realizacja dostawy (plan)")
+        uc7("Lista produkcyjna i porcje")
+        postep("Rozpoczęcie, przygotowanie i pakowanie")
+        uc8("Kontakt i wynik własnej dostawy")
+        przydzial("Przydział kierowcy i wyniki dnia")
         uc9("Panel wszystkich zamówień")
         uc10("Zarządzanie menu")
         uc11("Statystyki i prognozy (plan)")
@@ -247,7 +250,15 @@ flowchart LR
     magazynier --> uc6
     magazynier --> uc13
     magazynier --> uc14
+    magazynier --> uc7
     kuchnia --> uc7
+    kuchnia --> postep
+    menedzer --> postep
+    admin --> postep
+    menedzer --> uc7
+    admin --> uc7
+    menedzer --> przydzial
+    admin --> przydzial
     kierowca --> uc8
     menedzer --> uc9
     menedzer --> uc10

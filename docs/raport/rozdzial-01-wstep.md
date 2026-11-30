@@ -12,6 +12,10 @@ następnych etapów, a błędy i niedociągnięcia wykryte na późniejszych eta
 poprawiane i opisywane. Dzięki temu dokument pokazuje nie tylko końcowy produkt,
 ale także proces, w którym ten produkt powstawał i był ulepszany.
 
+Wersja demonstracyjna dla SmakBox obejmuje trzy działające serwisy. Raport 1
+śledzi jedno zamówienie od koszyka przez rezerwację i kuchnię po wynik zapisany
+przez kierowcę. Wyniki prób funkcjonalnych zawiera rozdział 9.
+
 ## 1.1 Charakterystyka branży kateringowej
 
 Firma kateringowa przygotowuje posiłki i dostarcza je klientom indywidualnym, firmom

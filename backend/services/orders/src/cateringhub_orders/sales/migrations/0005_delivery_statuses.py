@@ -4,15 +4,29 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('sales', '0004_production_statuses'),
+        ("sales", "0004_production_statuses"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='order',
-            name='status',
-            field=models.CharField(choices=[('submitted', 'Oczekuje na magazyn'), ('stock_reserved', 'Składniki zarezerwowane'), ('stock_shortage', 'Brak składników lub receptury'), ('preparing', 'W przygotowaniu'), ('prepared', 'Przygotowane'), ('packed', 'Spakowane'), ('assigned', 'U kierowcy'), ('delivered', 'Doręczone'), ('failed', 'Dostawa nieudana'), ('cancelled', 'Anulowane')], default='submitted', max_length=24),
+            model_name="order",
+            name="status",
+            field=models.CharField(
+                choices=[
+                    ("submitted", "Oczekuje na magazyn"),
+                    ("stock_reserved", "Składniki zarezerwowane"),
+                    ("stock_shortage", "Brak składników lub receptury"),
+                    ("preparing", "W przygotowaniu"),
+                    ("prepared", "Przygotowane"),
+                    ("packed", "Spakowane"),
+                    ("assigned", "U kierowcy"),
+                    ("delivered", "Doręczone"),
+                    ("failed", "Dostawa nieudana"),
+                    ("cancelled", "Anulowane"),
+                ],
+                default="submitted",
+                max_length=24,
+            ),
         ),
     ]

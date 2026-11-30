@@ -18,11 +18,12 @@ W tabeli powiązano usterki z konkretną zmianą i sposobem sprawdzenia.
 | U-12 | [orders-pages.tsx](../../frontend/src/orders-pages.tsx) | Zmianę wycofano i przywrócono odświeżanie co 2 sekundy. Ograniczenie liczby żądań wymaga osobnego sposobu wykrywania utraty sesji, który nie opiera się na odświeżaniu listy. | Ponowne uruchomienie testów w GitHub Actions, w tym testu ukrywania danych po utracie sesji. |
 | U-13 | [Ustawienia testów](../../backend/services/orders/e2e_settings.py) i [uruchamianie testów](../../scripts/test-e2e.mjs) | Serwer Zamówień uruchamiany dla Playwrighta używa osobnego limitu 60 logowań na minutę. Zwykłe uruchomienie aplikacji korzysta z limitu 10 logowań na minutę. | Ponowne uruchomienie całego zestawu przeszło, w tym oba scenariusze zatrzymane wcześniej na logowaniu. |
 | U-14 | [Formularze magazynu](../../frontend/src/warehouse-forms.tsx) i [style magazynu](../../frontend/src/warehouse.module.css) | W układzie mobilnym wybór składnika ma cały wiersz, a pole ilości jest poniżej. | Oględziny formularza w Chrome przy 390 px i kontrola, że strona mieści się bez przewijania w poziomie. |
+| U-15 | [Serializatory Realizacji](../../backend/services/fulfillment/src/cateringhub_fulfillment/operations/serializers.py) | Pole wyniku w kontrakcie odczytu dopuszcza pustą wartość przed zakończeniem dostawy. Formularz zapisu nadal wymaga jednego z dwóch wyników. | Walidacja OpenAPI i budowa klienta TypeScript przechodzą. |
+| U-16 | [Widoki Realizacji](../../frontend/src/fulfillment-pages.tsx) | Karta kuchni pokazuje nazwę dania i mnożnik ilości. Nawigacja pojawia się przy więcej niż jednej stronie. | Scenariusz od koszyka do wyniku sprawdza opis jednej porcji i szerokość karty kierowcy. |
 
 W etapie 23 klient korzysta z pola `can_cancel` zwracanego przez Zamówienia.
 Szczegóły przestały osobno odpytywać o godzinę graniczną. Test równoczesnego
 anulowania i rozpoczęcia produkcji potwierdził, że tylko jedna operacja
 zmienia stan i zapisuje zdarzenie. Test Zasobów ponowił odbiór
 `order.prepared`, a Playwright wysłał dwukrotnie żądanie przygotowania.
-W obu próbach składniki odjęto raz. Pełny przebieg do doręczenia zostanie
-sprawdzony po dodaniu przydziału i wyniku dostawy.
+W obu próbach składniki odjęto raz.

@@ -2,7 +2,7 @@
 
 ## 8.1 Działający zakres
 
-Uruchomiono serwisy Zamówień i Zasobów oraz aplikację webową. Klient może
+Uruchomiono trzy serwisy i aplikację webową. Klient może
 utworzyć konto, wybrać dania, podać termin i dane dostawy oraz złożyć zamówienie.
 Serwis nalicza cenę z cennika i zapisuje ją na pozycjach. Zamówienie ze statusem
 „Oczekuje na magazyn” jest widoczne po ponownym otwarciu strony. Menedżer
@@ -16,8 +16,9 @@ zwalniają wtedy składniki.
 W etapie 22 uruchomiono serwis Realizacji z własną bazą PostgreSQL i procesem
 zdarzeń. Zamówienia tworzą konta demonstracyjne kuchni i kierowcy. Realizacja
 sprawdza aktualną rolę przez API Zamówień. W etapie 23 dodano listę kuchni
-w API, podsumowanie porcji i zmiany stanu produkcji. Przydział i widoki
-pracowników przewidziano w etapach 24 i 25.
+w API, podsumowanie porcji i zmiany stanu produkcji. Etap 24 dodał ręczny
+przydział i wynik dostawy. W etapie 25 kuchnia, menedżer i kierowca otrzymali
+widoki dla swoich ról. Data dostawy ogranicza listę oraz podsumowanie dnia.
 
 Panel Magazyn pokazuje stan fizyczny, zarezerwowany i dostępny oraz progi
 minimum. Magazynier i administrator dodają składniki, rejestrują dostawy,
@@ -32,8 +33,8 @@ przyjęć, receptury i wyniki rezerwacji.
 | Menu i zamówienia | `backend/services/orders/src/cateringhub_orders/sales/` | Modele `Meal`, `Order`, `OrderItem`, `OutboxEvent`, walidacja i transakcyjny zapis |
 | Proces zdarzeń | `cateringhub_core/messaging.py`, `cateringhub_core/worker.py` oraz polecenie `publish_events` w każdym serwisie | Publikacja z potwierdzeniem brokera, odbiór i kontrolowane ponowienie |
 | Składniki i rezerwacje | `backend/services/inventory/src/cateringhub_inventory/stock/` | Przyjęcia dostaw, receptury, stan dostępny, rezerwacje i rozliczenie zapasu |
-| Realizacja | `backend/services/fulfillment/` | API produkcji, osobna baza, weryfikacja sesji i obsługa zdarzeń |
-| Portal i panel pracowników | `frontend/src/` | Menu, koszyk, konto, zamówienia, stany i formularze magazynowe |
+| Realizacja | `backend/services/fulfillment/` | API produkcji i dostaw, przydział kierowcy, weryfikacja sesji i obsługa zdarzeń |
+| Portal i panel pracowników | `frontend/src/` | Menu, koszyk, konto, zamówienia, magazyn, kuchnia, przydział i mobilny widok kierowcy |
 | Kontrakty API | [Zamówienia](../api/orders.openapi.yaml), [Zasoby](../api/inventory.openapi.yaml), [Realizacja](../api/fulfillment.openapi.yaml) i `frontend/src/api/` | OpenAPI oraz typy i klienty używane przez widoki |
 | Infrastruktura | `compose.yaml`, `infra/postgres/init.sh`, `scripts/` | Kontenery infrastruktury, inicjalizacja baz, instalacja i uruchamianie procesów |
 
@@ -90,6 +91,19 @@ nie zawiera nazwiska, adresu ani telefonu. Proces publikacji używa wymiany
 Zapis zamówienia, pozycji i zdarzenia odbywa się w jednej transakcji.
 Po błędzie publikacji rekord pozostaje w outboxie do następnej próby.
 [Diagram sekwencji](../diagramy/06-sekwencja-zamowienia.png) pokazuje ten przepływ.
+
+Menedżer wybiera aktywnego kierowcę dla spakowanego zamówienia. Zmiana
+przydziału wymaga wskazania poprzedniego kierowcy. Serwer blokuje wiersz na
+czas zapisu, więc zmiana przydziału i zakończenie dostawy są rozstrzygane kolejno.
+Po zakończeniu dostawy identyczny zapis zwraca dotychczasowy wynik, a próba
+zmiany wyniku kończy się odpowiedzią 409.
+
+Adres i telefon kierowca otwiera na żądanie. Realizacja sprawdza właściciela
+otwartej dostawy. Zamówienia sprawdzają aktualną rolę i podpisane potwierdzenie
+dla tej pary kierowcy i zamówienia, ważne przez 10 sekund. Odpowiedź zawiera
+wyłącznie adres i telefon. Zestawienie dnia pokazuje dostawy oczekujące,
+przydzielone, doręczone i nieudane. Doręczenia dzieli według lokalnej daty
+w Warszawie na wcześniejsze, terminowe i późniejsze.
 
 ## 8.4 Uruchomienie i stan prototypu
 

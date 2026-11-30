@@ -38,6 +38,6 @@ stref należą do dalszego rozwoju produktu.
 16. Planowanie i kontrola projektu
 17. Wnioski
 
-Rozdziały 1–10 tworzą wersję roboczą pierwszego raportu. Rozdział 6 zawiera
+Rozdziały 1–10 dokumentują stan prototypu po etapie 26. Rozdział 6 zawiera
 odsyłacze do diagramów, a rozdziały 8–10 dokumentują działający zakres
-Zamówień, Zasobów i aplikacji webowej.
+Zamówień, Zasobów, Realizacji i aplikacji webowej.

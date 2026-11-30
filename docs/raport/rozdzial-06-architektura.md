@@ -168,8 +168,8 @@ flowchart TB
 |---|---|---|---|
 | Przyjęcie zamówienia | Klient | Zamawianie posiłków przez Internet | Portal klienta i API Zamówień |
 | Przyjęcie dostawy i rezerwacja składników | Magazynier | Ewidencja zapasu i jego przydział do zamówień | Panel Magazyn i API Zasobów |
-| Produkcja posiłków | Pracownik kuchni | Przygotowanie posiłków na dany dzień | Lista produkcyjna w Realizacji (plan) |
-| Dostawa | Kierowca | Doręczenie posiłków pod wskazany adres | Lista dostaw w Realizacji (plan) |
+| Produkcja posiłków | Pracownik kuchni | Przygotowanie posiłków na dany dzień | Panel Kuchnia |
+| Dostawa | Kierowca | Doręczenie posiłków pod wskazany adres | Widok Moje dostawy |
 | Analiza i planowanie | Menedżer | Planowanie składników i ocena sprzedaży oraz dostaw | Panel menedżera z danymi z trzech serwisów (częściowo) |
 
 ### 6.3.2 Poziom aplikacji
@@ -189,7 +189,8 @@ składniki, przyjmują dostawy, zapisują receptury i ponawiają rezerwacje.
 Wynik rezerwacji wraca do Zamówień przez RabbitMQ.
 Realizacja sprawdza aktualne role w Zamówieniach i odbiera zdarzenia przez
 RabbitMQ. API udostępnia listę produkcji i obsługuje postęp kuchni.
-Przydział dostaw i widoki pracowników należą do kolejnych etapów Raportu 1.
+Widoki kuchni, przydziału i kierowcy korzystają z tego samego API. Realizacja
+zapisuje przydział i wynik, a Zamówienia udostępniają klientowi jego aktualny status.
 Prognozy, planowanie zapotrzebowania i pełniejsze statystyki sprzedaży należą
 do dalszego rozwoju.
 
@@ -216,7 +217,7 @@ dekompozycję na moduły, wzorzec warstwowy wewnątrz serwisu oraz model danych.
 | `orders.accounts` | Użytkownicy, role, rejestracja, logowanie, profil | – |
 | `orders.sales` | Menu, zamówienia, statystyki sprzedaży i skrzynka nadawcza zdarzeń | `orders.accounts` |
 | `inventory.stock` | Przyjęcia składników, receptury i rezerwacje. Moduł planowania zapotrzebowania jest przewidziany w Zasobach. | Zdarzenia o zamówieniach, własna baza, API Zamówień sprawdzające aktualne role |
-| `fulfillment.operations` | Sesja, lista produkcji i postęp kuchni, docelowo także dostawy | Baza `fulfillment`, zdarzenia i wewnętrzne API Zamówień |
+| `fulfillment.operations` | Sesja, lista produkcji, postęp kuchni, przydział kierowców i wyniki dostaw | Baza `fulfillment`, zdarzenia i wewnętrzne API Zamówień |
 
 Każdy mikroserwis ma własną bazę i korzysta z danych, które zapisuje sam albo
 otrzymuje przez ustalone kontrakty. Zasoby zapisują dane ze zdarzeń
@@ -238,6 +239,8 @@ flowchart TB
     l5[("Baza danych serwisu")]
     l1 --> l2 --> l3 --> l4 --> l5
 ```
+
+[Warstwy serwisu w PNG](../diagramy/03-warstwy-serwisu.png)
 
 | Warstwa | Elementy w serwisie zamówień |
 |---|---|
@@ -305,6 +308,8 @@ erDiagram
         datetime published_at
     }
 ```
+
+[Model danych Zamówień w PNG](../diagramy/04-model-danych.png)
 
 Pozycja zamówienia przechowuje kopię nazwy i ceny dania z chwili zakupu.
 Ograniczenia w bazie danych dodatkowo pilnują, by cena i liczba porcji były
@@ -374,6 +379,46 @@ erDiagram
 Tabele `ProcessedEvent` i `OutboxEvent` przechowują odpowiednio identyfikatory
 odebranych zdarzeń i wyniki rezerwacji do publikacji.
 
+### 6.4.5 Model danych Realizacji
+
+Każde spakowane zamówienie może mieć jeden przydział. Zmiana kierowcy aktualizuje
+ten sam rekord. Wynik i czas zakończenia są zapisywane razem. Identyfikatory
+zamówienia i kierowcy łączą dane logicznie z Zamówieniami. Adres i telefon
+pozostają w bazie Zamówień. Pole `items` przechowuje nazwy dań i zamówione porcje.
+
+```mermaid
+erDiagram
+    FulfillmentOrder ||--o| Delivery : "ma przydział"
+    FulfillmentOrder {
+        uuid order_id PK
+        date delivery_date
+        json items
+        string status
+    }
+    Delivery {
+        uuid order_id PK,FK
+        uuid driver_id
+        string outcome
+        datetime completed_at
+    }
+    OutboxEvent {
+        uuid id PK
+        uuid order_id
+        string event_type
+        json payload
+        datetime created_at
+        datetime published_at
+        datetime next_publish_at
+    }
+    ProcessedEvent {
+        uuid id PK
+        datetime received_at
+    }
+```
+
+Outbox identyfikuje zamówienie przez UUID. Odbiorca rozpoznaje duplikat po
+kluczu głównym w `ProcessedEvent`. [Model danych Realizacji w PNG](../diagramy/09-model-danych-realizacji.png)
+
 ## 6.5 Wzorzec komponentowo-łącznikowy
 
 Wzorce komponentowo-łącznikowe opisują system w czasie działania: komponenty
@@ -381,16 +426,14 @@ i połączenia między nimi.
 
 ### 6.5.1 Komponenty i łączniki
 
-Tabela i diagram pokazują działające połączenia oraz planowany przepływ
-produkcji i dostaw. Przerywane strzałki do i z wymiany oznaczają planowane
-zdarzenia, a strzałki do kolejek dead letter oznaczają odrzucone wiadomości.
+Diagram pokazuje połączenia działające w prototypie. Przerywane strzałki prowadzą do kolejek dla odrzuconych wiadomości.
 
 | Komponent | Rola |
 |---|---|
 | Aplikacja webowa | Klient interfejsu REST, działa w przeglądarce |
 | Zamówienia (API) | Zapisuje zamówienia i dane w skrzynce nadawczej. Udostępnia statystyki sprzedaży. |
 | Zasoby (API) | Obsługuje składniki, przyjęcia, receptury i rezerwacje. Plan zapotrzebowania jest przewidziany w dalszej pracy. |
-| Realizacja (API) | Udostępnia dzienną listę produkcji oraz operacje rozpoczęcia, przygotowania i spakowania. |
+| Realizacja (API) | Obsługuje dzienny plan kuchni, przydziały, kontakt kierowcy, wyniki i podsumowania dostaw. |
 | Procesy zdarzeń | Publikują wpisy ze skrzynki nadawczej i obsługują zdarzenia z kolejek przypisanych usługom. |
 | Broker komunikatów | Rozdziela zdarzenia do kolejek subskrybentów |
 | Bazy danych | Trwałe przechowywanie danych każdego serwisu |
@@ -398,7 +441,7 @@ zdarzenia, a strzałki do kolejek dead letter oznaczają odrzucone wiadomości.
 | Łącznik | Między | Styl | Charakter |
 |---|---|---|---|
 | HTTP/REST, JSON | Aplikacja webowa i serwis | klient-serwer | synchroniczny |
-| HTTP/REST, JSON | Zasoby lub Realizacja i Zamówienia | weryfikacja sesji oraz zatwierdzenie rozpoczęcia produkcji przez Zamówienia | synchroniczny |
+| HTTP/REST, JSON | Zasoby lub Realizacja i Zamówienia | weryfikacja sesji, rozpoczęcie produkcji, lista kierowców i odczyt kontaktu | synchroniczny |
 | SQL | Serwis i jego baza | dostęp do danych | synchroniczny |
 | AMQP, wymiana typu `topic` | Publikator, broker, subskrybenci | publikuj-subskrybuj | asynchroniczny |
 
@@ -417,14 +460,14 @@ flowchart LR
     spa -- "REST" --> orders
     spa -- "REST" --> inv
     spa -- "REST" --> ful
-    ful -- "Sesja, rozpoczęcie produkcji" --> orders
+    inv -- "Sesja" --> orders
+    ful -- "Sesja, start, kierowcy i kontakt" --> orders
     orders -- "zamówienie, anulowanie, gotowość, rozpoczęcie" --> ex
     ex -- "zamówienie, anulowanie, przygotowanie" --> q1 --> inv
     inv -- "wynik rezerwacji" --> ex
-    ex -- "wynik rezerwacji, postęp kuchni" --> q2 --> orders
+    ex -- "wynik rezerwacji, kuchni i dostawy" --> q2 --> orders
     ex -- "gotowość, rozpoczęcie, anulowanie" --> q3 --> ful
-    ful -- "przygotowanie, spakowanie" --> ex
-    ful -. "zdarzenia dostaw" .-> ex
+    ful -- "przygotowanie, spakowanie, przydział i wynik" --> ex
     q1 -. "odrzucone wiadomości" .-> dlq
     q2 -.-> dlq
     q3 -.-> dlq
@@ -432,40 +475,55 @@ flowchart LR
 
 [Diagram komponentów i łączników w PNG](../diagramy/05-komponenty-laczniki.png)
 
-### 6.5.2 Scenariusz: złożenie zamówienia
+### 6.5.2 Od złożenia zamówienia do wyniku dostawy
 
 ```mermaid
 sequenceDiagram
     actor K as Klient
-    participant W as Aplikacja webowa
-    participant O as Serwis zamówień
-    participant D as Baza orders
-    participant P as Publikator zdarzeń
-    participant R as RabbitMQ
-    participant M as Serwis magazynu
+    participant O as Zamówienia
+    participant B as RabbitMQ
+    participant M as Zasoby
+    participant F as Realizacja
+    actor P as Kuchnia
+    actor D as Menedżer
+    actor R as Kierowca
 
-    K->>W: Zatwierdza koszyk
-    W->>O: POST /api/orders/v1/orders/
-    O->>O: Uwierzytelnienie, rola, CSRF, walidacja
-    O->>D: Transakcja: zamówienie, pozycje, zdarzenie
-    D-->>O: Zatwierdzono
-    O-->>W: 201 Created
-    W-->>K: Potwierdzenie zamówienia
-    loop cyklicznie
-        P->>D: Pobierz nieopublikowane zdarzenie
-        P->>R: Publikuj order.submitted
-        R-->>P: Potwierdzenie przyjęcia
-        P->>D: Oznacz jako opublikowane
+    K->>O: Złóż zamówienie w koszyku
+    O-->>K: Numer zamówienia
+    O->>B: order.submitted
+    B->>M: Zarezerwuj według receptur
+    opt Brak składników
+        M->>B: stock.shortage
+        B->>O: Pokaż brak klientowi
+        M->>M: Magazynier uzupełnia zapas i ponawia próbę
     end
-    R->>M: Dostarcz zdarzenie
-    M->>M: Zapisz wynik rezerwacji i wpis w outboxie
-    M->>R: Publikuj stock.reserved lub stock.shortage
-    R->>O: Dostarcz wynik rezerwacji
-    O->>D: Zapisz status i numer próby
-    W->>O: Pobierz szczegóły zamówienia
-    O-->>W: Aktualny status zamówienia
-    W-->>K: Wynik rezerwacji
+    M->>B: stock.reserved
+    B->>O: Potwierdź rezerwację
+    O->>B: order.ready_for_fulfillment
+    B->>F: Dodaj pozycję do planu kuchni
+    P->>F: Rozpocznij produkcję
+    F->>O: Zajmij zamówienie do produkcji
+    O->>B: order.preparation_started
+    B->>F: Potwierdź rozpoczęcie
+    P->>F: Oznacz przygotowanie i spakowanie
+    F->>B: order.prepared i order.packed
+    B->>M: Rozlicz rezerwację po przygotowaniu
+    B->>O: Zapisz postęp kuchni
+    D->>F: Wybierz kierowcę
+    F->>O: Sprawdź aktywne konto
+    F->>B: delivery.assigned
+    B->>O: Ustaw status U kierowcy
+    R->>F: Otwórz własną dostawę
+    F->>O: Pobierz kontakt z potwierdzeniem przydziału
+    O-->>F: Adres i telefon
+    F-->>R: Dane do doręczenia
+    R->>F: Zapisz doręczenie albo niepowodzenie
+    F->>B: delivery.completed
+    B->>O: Utrwal wynik dostawy
+    K->>O: Odczytaj aktualny status
 ```
+
+[Sekwencja zamówienia i dostawy w PNG](../diagramy/06-sekwencja-zamowienia.png)
 
 Zastosowano wzorzec skrzynki nadawczej (transactional outbox). Zdarzenie jest
 zapisywane w tej samej transakcji co zamówienie, a do brokera trafia dopiero
@@ -486,8 +544,8 @@ zdarzenie ma unikalny identyfikator, po którym odbiorca rozpoznaje duplikaty.
 | `order.preparation_started` | Zamówienia | Realizacja | Zapisany razem ze stanem rozpoczęcia. Przenosi ten sam zestaw danych, więc może dotrzeć przed gotowością. |
 | `order.prepared` | Realizacja | Zamówienia, Zasoby | Zmienia status klienta i rozlicza fizyczne zużycie składników. |
 | `order.packed` | Realizacja | Zamówienia | Zmienia status klienta. Późniejszy odbiór `order.prepared` go nie cofa. |
-| `delivery.assigned` | Realizacja | Zamówienia | Planowane |
-| `delivery.completed` | Realizacja | Zamówienia | Planowane |
+| `delivery.assigned` | Realizacja | Zamówienia | Pierwszy przydział zmienia status klienta na „U kierowcy”. |
+| `delivery.completed` | Realizacja | Zamówienia | Zapisuje wynik doręczenia. Spóźnione zdarzenie przydziału go nie cofa. |
 
 ## 6.6 Wzorzec alokacyjny
 
