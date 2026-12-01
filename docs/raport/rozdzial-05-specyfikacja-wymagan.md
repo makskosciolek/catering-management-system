@@ -214,61 +214,6 @@ P × S: 1–6 niskie, 7–14 średnie, 15–25 wysokie.
 
 ## 5.9 Diagram przypadków użycia
 
-```mermaid
-flowchart LR
-    klient(["Klient"])
-    magazynier(["Magazynier"])
-    kuchnia(["Pracownik kuchni"])
-    kierowca(["Kierowca"])
-    menedzer(["Menedżer"])
-    admin(["Administrator"])
-
-    subgraph system ["System CateringHub"]
-        uc1("Rejestracja i logowanie")
-        uc2("Przeglądanie i wyszukiwanie menu")
-        uc3("Złożenie zamówienia")
-        uc4("Przegląd własnych zamówień")
-        uc5("Edycja profilu")
-        uc6("Podgląd stanów i rezerwacji")
-        uc7("Lista produkcyjna i porcje")
-        postep("Rozpoczęcie, przygotowanie i pakowanie")
-        uc8("Kontakt i wynik własnej dostawy")
-        przydzial("Przydział kierowcy i wyniki dnia")
-        uc9("Panel wszystkich zamówień")
-        uc10("Zarządzanie menu")
-        uc11("Statystyki i prognozy (plan)")
-        uc12("Zarządzanie kontami i rolami")
-        uc13("Dodawanie składników i przyjęć")
-        uc14("Zapisywanie receptur i ponawianie rezerwacji")
-    end
-
-    klient --> uc1
-    klient --> uc2
-    klient --> uc3
-    klient --> uc4
-    klient --> uc5
-    magazynier --> uc6
-    magazynier --> uc13
-    magazynier --> uc14
-    magazynier --> uc7
-    kuchnia --> uc7
-    kuchnia --> postep
-    menedzer --> postep
-    admin --> postep
-    menedzer --> uc7
-    admin --> uc7
-    menedzer --> przydzial
-    admin --> przydzial
-    kierowca --> uc8
-    menedzer --> uc9
-    menedzer --> uc10
-    menedzer --> uc11
-    menedzer --> uc6
-    admin --> uc10
-    admin --> uc12
-    admin --> uc6
-    admin --> uc13
-    admin --> uc14
-```
+![Przypadki użycia](../diagramy/01-przypadki-uzycia.png)
 
 [Diagram przypadków użycia w PNG](../diagramy/01-przypadki-uzycia.png)

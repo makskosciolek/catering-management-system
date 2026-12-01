@@ -322,57 +322,7 @@ Dostępny zapas to różnica tych wartości. Przyjęcia, receptury i rezerwacje
 odwołują się do składników przez pozycje z ilością. Identyfikatory `meal_id`,
 `order_id` i `received_by` pochodzą z Zamówień. Zasoby przechowują je jako UUID.
 
-```mermaid
-erDiagram
-    INGREDIENT ||--o{ RECEIPT_LINE : "występuje w"
-    INGREDIENT ||--o{ RECIPE_LINE : "występuje w"
-    INGREDIENT ||--o{ RESERVATION_LINE : "występuje w"
-    RECEIPT ||--|{ RECEIPT_LINE : zawiera
-    RECIPE ||--|{ RECIPE_LINE : zawiera
-    RESERVATION ||--o{ RESERVATION_LINE : przydziela
-
-    INGREDIENT {
-        uuid id PK
-        string name UK
-        string unit
-        decimal minimum
-        decimal on_hand
-        decimal reserved
-    }
-    RECEIPT {
-        uuid id PK
-        string supplier
-        datetime received_at
-        uuid received_by
-    }
-    RECEIPT_LINE {
-        bigint id PK
-        uuid receipt_id FK
-        uuid ingredient_id FK
-        decimal quantity
-    }
-    RECIPE {
-        uuid meal_id PK
-    }
-    RECIPE_LINE {
-        bigint id PK
-        uuid recipe_id FK
-        uuid ingredient_id FK
-        decimal quantity
-    }
-    RESERVATION {
-        uuid order_id PK
-        date delivery_date
-        string status
-        integer attempt
-    }
-    RESERVATION_LINE {
-        bigint id PK
-        uuid reservation_id FK
-        uuid ingredient_id FK
-        decimal quantity
-    }
-```
+![Model danych Zasobów](../diagramy/08-model-danych-zasobow.png)
 
 [Diagram modelu danych Zasobów w PNG](../diagramy/08-model-danych-zasobow.png)
 
@@ -426,7 +376,7 @@ i połączenia między nimi.
 
 ### 6.5.1 Komponenty i łączniki
 
-Diagram pokazuje połączenia działające w prototypie. Przerywane strzałki prowadzą do kolejek dla odrzuconych wiadomości.
+Diagram pokazuje połączenia w prototypie. Odrzucone wiadomości trafiają do kolejek dead letter.
 
 | Komponent | Rola |
 |---|---|
@@ -445,83 +395,13 @@ Diagram pokazuje połączenia działające w prototypie. Przerywane strzałki pr
 | SQL | Serwis i jego baza | dostęp do danych | synchroniczny |
 | AMQP, wymiana typu `topic` | Publikator, broker, subskrybenci | publikuj-subskrybuj | asynchroniczny |
 
-```mermaid
-flowchart LR
-    spa["Aplikacja webowa"]
-    orders["Zamówienia"]
-    inv["Zasoby"]
-    ful["Realizacja"]
-    ex{{"Wymiana cateringhub.events"}}
-    q1["Kolejka Zasobów"]
-    q2["Kolejka Zamówień"]
-    q3["Kolejka Realizacji"]
-    dlq["Kolejki dead letter"]
-
-    spa -- "REST" --> orders
-    spa -- "REST" --> inv
-    spa -- "REST" --> ful
-    inv -- "Sesja" --> orders
-    ful -- "Sesja, start, kierowcy i kontakt" --> orders
-    orders -- "zamówienie, anulowanie, gotowość, rozpoczęcie" --> ex
-    ex -- "zamówienie, anulowanie, przygotowanie" --> q1 --> inv
-    inv -- "wynik rezerwacji" --> ex
-    ex -- "wynik rezerwacji, kuchni i dostawy" --> q2 --> orders
-    ex -- "gotowość, rozpoczęcie, anulowanie" --> q3 --> ful
-    ful -- "przygotowanie, spakowanie, przydział i wynik" --> ex
-    q1 -. "odrzucone wiadomości" .-> dlq
-    q2 -.-> dlq
-    q3 -.-> dlq
-```
+![Komponenty i łączniki](../diagramy/05-komponenty-laczniki.png)
 
 [Diagram komponentów i łączników w PNG](../diagramy/05-komponenty-laczniki.png)
 
 ### 6.5.2 Od złożenia zamówienia do wyniku dostawy
 
-```mermaid
-sequenceDiagram
-    actor K as Klient
-    participant O as Zamówienia
-    participant B as RabbitMQ
-    participant M as Zasoby
-    participant F as Realizacja
-    actor P as Kuchnia
-    actor D as Menedżer
-    actor R as Kierowca
-
-    K->>O: Złóż zamówienie w koszyku
-    O-->>K: Numer zamówienia
-    O->>B: order.submitted
-    B->>M: Zarezerwuj według receptur
-    opt Brak składników
-        M->>B: stock.shortage
-        B->>O: Pokaż brak klientowi
-        M->>M: Magazynier uzupełnia zapas i ponawia próbę
-    end
-    M->>B: stock.reserved
-    B->>O: Potwierdź rezerwację
-    O->>B: order.ready_for_fulfillment
-    B->>F: Dodaj pozycję do planu kuchni
-    P->>F: Rozpocznij produkcję
-    F->>O: Zajmij zamówienie do produkcji
-    O->>B: order.preparation_started
-    B->>F: Potwierdź rozpoczęcie
-    P->>F: Oznacz przygotowanie i spakowanie
-    F->>B: order.prepared i order.packed
-    B->>M: Rozlicz rezerwację po przygotowaniu
-    B->>O: Zapisz postęp kuchni
-    D->>F: Wybierz kierowcę
-    F->>O: Sprawdź aktywne konto
-    F->>B: delivery.assigned
-    B->>O: Ustaw status U kierowcy
-    R->>F: Otwórz własną dostawę
-    F->>O: Pobierz kontakt z potwierdzeniem przydziału
-    O-->>F: Adres i telefon
-    F-->>R: Dane do doręczenia
-    R->>F: Zapisz doręczenie albo niepowodzenie
-    F->>B: delivery.completed
-    B->>O: Utrwal wynik dostawy
-    K->>O: Odczytaj aktualny status
-```
+![Sekwencja od zamówienia do wyniku dostawy](../diagramy/06-sekwencja-zamowienia.png)
 
 [Sekwencja zamówienia i dostawy w PNG](../diagramy/06-sekwencja-zamowienia.png)
 
