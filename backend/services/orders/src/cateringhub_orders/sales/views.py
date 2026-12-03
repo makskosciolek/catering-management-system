@@ -158,7 +158,8 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
     )
     @action(detail=False, methods=["get"], url_path="summary", pagination_class=None)
     def summary(self, request):
-        queryset = self.filter_queryset(self.get_queryset())
+        # Anulowane zamówienia nie trafiają do produkcji, więc nie zawyżają liczników dnia.
+        queryset = self.filter_queryset(self.get_queryset()).exclude(status=Order.Status.CANCELLED)
         return Response(
             queryset.aggregate(
                 orders=Count("id", distinct=True), portions=Sum("items__quantity", default=0)

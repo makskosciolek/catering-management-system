@@ -133,6 +133,23 @@ def test_order_visibility_for_customer_and_manager(api, customer, meal):
     assert submit(api, order_data(meal)).status_code == 403
 
 
+def test_summary_skips_cancelled_orders(api, customer, meal):
+    login(api, customer)
+    data = order_data(meal)
+    kept = submit(api, data).json()["id"]
+    cancelled = submit(api, data).json()["id"]
+    response = api.post(f"{BASE}/orders/{cancelled}/cancel/", HTTP_X_CSRFTOKEN=csrf(api))
+    assert response.status_code == 200
+    manager = get_user_model().objects.create_user("manager@example.com", PASSWORD, role="manager")
+    login(api, manager)
+    assert api.get(f"{BASE}/orders/").json()["count"] == 2
+    expected = {"orders": 1, "portions": 2}
+    assert api.get(f"{BASE}/orders/summary/").json() == expected
+    day = f"{BASE}/orders/summary/?delivery_date={data['delivery_date']}"
+    assert api.get(day).json() == expected
+    assert Order.objects.get(pk=kept).status != Order.Status.CANCELLED
+
+
 def test_publish_failure_preserves_pending_event(api, customer, meal):
     login(api, customer)
     assert submit(api, order_data(meal)).status_code == 201
