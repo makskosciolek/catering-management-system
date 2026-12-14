@@ -399,11 +399,15 @@ components:
         earliest_delivery_date:
           type: string
           format: date
+        latest_delivery_date:
+          type: string
+          format: date
         cutoff_hour:
           type: integer
       required:
       - cutoff_hour
       - earliest_delivery_date
+      - latest_delivery_date
     Health:
       type: object
       properties:

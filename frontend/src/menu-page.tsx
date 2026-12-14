@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { api, deliveryWindowKey, menuKey, type Meal, type Order } from './api/client'
-import { money } from './format'
+import { dateLabel, money } from './format'
 import { orderDetailKey, ordersKey, useSession } from './session'
 import { ErrorBox, Icon, Loading } from './ui'
 import styles from './app.module.css'
@@ -342,13 +342,14 @@ function Cart({
                   name="date"
                   type="date"
                   min={delivery.data?.earliest_delivery_date}
+                  max={delivery.data?.latest_delivery_date}
                   aria-describedby="delivery-date-hint"
                   required
                 />
               </label>
               <p id="delivery-date-hint" className={styles.optional}>
                 {delivery.data
-                  ? 'Zamówienia na jutro przyjmujemy do ' + delivery.data.cutoff_hour + ':00.'
+                  ? `Zamówienia na jutro przyjmujemy do ${delivery.data.cutoff_hour}:00. Najpóźniejszy termin to ${dateLabel(delivery.data.latest_delivery_date)}.`
                   : 'Pobieranie dostępnego terminu dostawy.'}
               </p>
               {delivery.isError && (

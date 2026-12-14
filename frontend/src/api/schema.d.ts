@@ -267,6 +267,8 @@ export interface components {
         DeliveryWindow: {
             /** Format: date */
             earliest_delivery_date: string;
+            /** Format: date */
+            latest_delivery_date: string;
             cutoff_hour: number;
         };
         Health: {

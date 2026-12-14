@@ -85,8 +85,7 @@ i [Swagger UI](http://localhost:5173/api/inventory/v1/docs/). Przy żądaniach
 
 ## 3. Co zostało
 
-1. Podłączyć Realizację jako nadawcę `order.prepared`.
-2. Wyliczać plan zapotrzebowania.
+Wyliczać plan zapotrzebowania.
 
 ## 4. Odzyskiwanie zdarzeń
 

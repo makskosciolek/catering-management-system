@@ -341,9 +341,11 @@ def test_identity_is_checked_against_current_account_and_cutoff_is_public(api, c
     customer.save(update_fields=["is_active"])
     assert api.get(f"{BASE}/auth/session/").status_code == 401
     settings.ORDER_CUTOFF_HOUR = 11
+    settings.ORDER_MAX_DAYS_AHEAD = 12
     window = api.get(f"{BASE}/orders/delivery-window/")
     assert window.json() == {
         "earliest_delivery_date": earliest_delivery_date().isoformat(),
+        "latest_delivery_date": latest_delivery_date().isoformat(),
         "cutoff_hour": 11,
     }
 

@@ -23,7 +23,11 @@ test('klient składa zamówienie, a menedżer znajduje je w swoim panelu', async
   await page.screenshot({ path: info.outputPath('menu-desktop.png') })
   await add.click()
   await add.click()
-  await page.getByLabel('Termin dostawy').fill(deliveryDay)
+  const delivery = page.getByLabel('Termin dostawy')
+  const limits = await (await page.request.get('/api/orders/v1/orders/delivery-window/')).json()
+  await expect(delivery).toHaveAttribute('min', limits.earliest_delivery_date)
+  await expect(delivery).toHaveAttribute('max', limits.latest_delivery_date)
+  await delivery.fill(deliveryDay)
   await page.getByLabel('Adres dostawy').fill(address)
   await page.getByLabel('Telefon kontaktowy').fill('000 000 000')
   let submitted = 0

@@ -82,6 +82,13 @@ osobnej gałęzi, a potem na gałęzi głównej. W obu przebiegach przeszły
 Nowy test API składa dwa zamówienia, anuluje jedno i sprawdza podsumowanie
 menedżera bez filtra oraz z filtrem daty dostawy.
 
+### Weryfikacja terminu dostawy
+
+[GitHub Actions dla wersji 1e1c998](https://github.com/makskosciolek/catering-management-system/actions/runs/49396963989)
+potwierdził 35 testów Zamówień, 21 Zasobów, 11 Realizacji i 17 scenariuszy
+Playwright. API przyjmuje ostatni dozwolony dzień, a późniejszą datę odrzuca
+bez zapisu zamówienia i zdarzenia.
+
 ## 9.2 Rejestr usterek
 
 | ID | Okoliczności | Objaw i skutek |
@@ -103,3 +110,4 @@ menedżera bez filtra oraz z filtrem daty dostawy.
 | U-15 | Sprawdzenie schematu dostaw po wygenerowaniu OpenAPI | Odczyt przydzielonej dostawy zwracał pusty wynik przed doręczeniem, a typ odczytu dopuszczał wyłącznie wyniki końcowe. |
 | U-16 | Oględziny kart kuchni i kierowcy w Chrome | Pojedyncza porcja miała etykietę „1 porcji”, a jednostronicowa lista wyświetlała dwa nieaktywne przyciski nawigacji. |
 | U-17 | Przegląd kodu podsumowania Zamówień po dodaniu anulowania | Liczniki „Zamówienia” i „Porcje” w panelu menedżera uwzględniały zamówienia anulowane. Na wybrany dzień pokazywały więcej porcji, niż kuchnia miała przygotować. |
+| U-18 | Porównanie koszyka z regułą serwera | Kalendarz pozwalał wybrać datę późniejszą niż dopuszczał serwer. Klient dowiadywał się o limicie po próbie wysłania formularza. |

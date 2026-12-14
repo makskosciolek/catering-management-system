@@ -79,6 +79,7 @@ z brakiem. Szczegóły przebiegu opisano w [instrukcji Zasobów](docs/inventory.
 Złóż zamówienie jako klient, a następnie odszukaj je w panelu menedżera po
 adresie e-mail. Nowe zamówienie czeka na wynik z Zasobów. Szczegóły zamówienia
 pokazują po chwili „Składniki zarezerwowane” albo „Brak składników lub receptury”.
+Termin dostawy można wybrać najwyżej 30 dni naprzód (`ORDER_MAX_DAYS_AHEAD`).
 Klient może anulować zamówienie do godziny granicznej, dopóki kuchnia nie
 rozpoczęła produkcji. Zasoby zwalniają wtedy zarezerwowane składniki.
 Jeśli odpowiedź po złożeniu zamówienia zaginie, koszyk pozwala sprawdzić

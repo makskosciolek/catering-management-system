@@ -47,7 +47,7 @@ Macierz uprawnień (T – pełny dostęp, W – tylko własne dane, O – tylko 
 | Element systemu | Klient | Magazynier | Kuchnia | Kierowca | Menedżer | Administrator |
 |---|---|---|---|---|---|---|
 | Przeglądanie menu | O | O | O | O | O | O |
-| Zarządzanie menu | – | – | – | – | T | T |
+| Zarządzanie menu w panelu Django | – | – | – | – | – | T |
 | Składanie zamówień | T | – | – | – | – | – |
 | Przegląd zamówień | W | – | – | – | O (wszystkie) | O (wszystkie) |
 | Podsumowanie zamówień i porcji | W | – | – | – | T | T |
@@ -98,18 +98,18 @@ Status **Z** oznacza funkcję działającą w prototypie, a **P** funkcję plano
 |---|---|---|---|
 | FR-05 | Wyświetlanie menu | Każdy odwiedzający widzi listę aktywnych dań z nazwą, opisem, ceną, kategorią, alergenami i oznaczeniem dań wegetariańskich. | Z |
 | FR-06 | Wyszukiwanie dań | Menu można przeszukiwać według nazwy, opisu i alergenów. | Z |
-| FR-07 | Zarządzanie menu | Menedżer i administrator dodają, edytują i wycofują dania. Wycofane danie znika z menu, ale pozostaje w historii zamówień. | Z (panel administracyjny Django, konta z dostępem do panelu) |
+| FR-07 | Zarządzanie menu | Administrator dodaje, edytuje i wycofuje dania. Wycofane danie znika z menu, ale pozostaje w historii zamówień. | Z (panel administracyjny Django, konta z dostępem do panelu) |
 
 ### 5.4.3 Zamówienia
 
 | ID | Nazwa | Opis | Status |
 |---|---|---|---|
 | FR-08 | Koszyk | Klient dodaje dania do koszyka, zmienia liczbę porcji i usuwa pozycje przed złożeniem zamówienia. | Z |
-| FR-09 | Złożenie zamówienia | Klient podaje datę dostawy, adres, telefon kontaktowy i uwagi. Zamówienie na następny dzień można złożyć do godziny 18:00, później najbliższy termin to pojutrze; dostawy na bieżący dzień nie są przyjmowane. Numer telefonu musi mieć od 9 do 15 cyfr. Każde danie może wystąpić w zamówieniu raz, liczba porcji mieści się w zakresie 1–1000. | Z |
+| FR-09 | Złożenie zamówienia | Klient podaje datę dostawy, adres, telefon kontaktowy i uwagi. Zamówienie na następny dzień można złożyć do godziny 18:00, później najbliższy termin to pojutrze; dostawy na bieżący dzień nie są przyjmowane. Maksymalny termin to domyślnie 30 dni od dzisiaj. Numer telefonu musi mieć od 9 do 15 cyfr. Każde danie może wystąpić w zamówieniu raz, liczba porcji mieści się w zakresie 1–1000. | Z |
 | FR-10 | Wycena po stronie serwera | Wartość zamówienia jest liczona na serwerze na podstawie aktualnych cen. Cena i nazwa dania są zapisywane w pozycji zamówienia, więc późniejsza zmiana menu nie zmienia historii. | Z |
 | FR-11 | Historia zamówień klienta | Klient widzi listę i szczegóły wyłącznie własnych zamówień. | Z |
 | FR-12 | Panel zamówień | Menedżer i administrator widzą wszystkie zamówienia, filtrują je po dacie dostawy i wyszukują po danych klienta lub adresie. | Z |
-| FR-13 | Podsumowanie dnia | System podaje liczbę zamówień i łączną liczbę porcji dla wybranej daty dostawy. | Z |
+| FR-13 | Podsumowanie dnia | System podaje liczbę zamówień i łączną liczbę porcji dla wybranej daty dostawy. Pomija anulowane zamówienia. | Z |
 | FR-14 | Zdarzenie o zamówieniu | Zamówienia publikują w RabbitMQ `order.submitted`. Zdarzenie zawiera identyfikatory dań, liczbę porcji i datę dostawy potrzebne Zasobom. | Z (publikacja i odbiór) |
 | FR-15 | Anulowanie i zmiana zamówienia | Klient może anulować zamówienie do ustalonej godziny dnia poprzedzającego dostawę, jeśli produkcja jeszcze się nie rozpoczęła. | Z (anulowanie), P (zmiana zamówienia) |
 

@@ -19,7 +19,7 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from .models import Meal, Order
 from .production import start_production
-from .rules import earliest_delivery_date
+from .rules import earliest_delivery_date, latest_delivery_date
 from .serializers import CreateOrderSerializer, MealSerializer, OrderSerializer
 from .services import cancel_order
 
@@ -112,6 +112,7 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
             "DeliveryWindow",
             {
                 "earliest_delivery_date": serializers.DateField(),
+                "latest_delivery_date": serializers.DateField(),
                 "cutoff_hour": serializers.IntegerField(),
             },
         )
@@ -127,6 +128,7 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
         return Response(
             {
                 "earliest_delivery_date": earliest_delivery_date().isoformat(),
+                "latest_delivery_date": latest_delivery_date().isoformat(),
                 "cutoff_hour": settings.ORDER_CUTOFF_HOUR,
             }
         )
