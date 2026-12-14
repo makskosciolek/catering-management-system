@@ -2,6 +2,9 @@
 members = ["packages/*", "services/*"]
 
 [dependency-groups]
+deployment = [
+    "gunicorn>=23,<27",
+]
 dev = ["pytest>=8", "pytest-django>=4.9", "ruff>=0.9"]
 
 [tool.ruff]
