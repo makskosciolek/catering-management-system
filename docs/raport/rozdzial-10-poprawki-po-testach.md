@@ -21,7 +21,7 @@ W tabeli powiązano usterki z konkretną zmianą i sposobem sprawdzenia.
 | U-15 | [Serializatory Realizacji](../../backend/services/fulfillment/src/cateringhub_fulfillment/operations/serializers.py) | Pole wyniku w kontrakcie odczytu dopuszcza pustą wartość przed zakończeniem dostawy. Formularz zapisu nadal wymaga jednego z dwóch wyników. | Walidacja OpenAPI i budowa klienta TypeScript przechodzą. |
 | U-16 | [Widoki Realizacji](../../frontend/src/fulfillment-pages.tsx) | Karta kuchni pokazuje nazwę dania i mnożnik ilości. Nawigacja pojawia się przy więcej niż jednej stronie. | Scenariusz od koszyka do wyniku sprawdza opis jednej porcji i szerokość karty kierowcy. |
 | U-17 | [sales/views.py](../../backend/services/orders/src/cateringhub_orders/sales/views.py) | Podsumowanie pomija zamówienia anulowane. Zamówienia doręczone, nieudane i oczekujące na składniki nadal są liczone, bo zostały przyjęte do realizacji. Lista zamówień pokazuje wszystkie statusy bez zmian. | Test API: klient składa dwa zamówienia i anuluje jedno. Lista menedżera zawiera oba, a podsumowanie bez filtra i z filtrem daty zwraca 1 zamówienie i 2 porcje. |
-| U-18 | API Zamówień i koszyk | Pole `latest_delivery_date` w odpowiedzi `delivery-window/` wyznacza górną granicę kalendarza. | Test API sprawdza skonfigurowany termin, a Playwright porównuje obie granice kalendarza z API. |
+| U-18 | API Zamówień i koszyk | Pole `latest_delivery_date` w odpowiedzi `delivery-window/` wyznacza górną granicę kalendarza. | Lokalnie przeszły test skonfigurowanego terminu w API i porównanie obu granic kalendarza z API w Playwright. |
 
 W etapie 23 klient korzysta z pola `can_cancel` zwracanego przez Zamówienia.
 Szczegóły przestały osobno odpytywać o godzinę graniczną. Test równoczesnego

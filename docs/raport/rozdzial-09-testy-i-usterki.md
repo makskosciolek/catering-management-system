@@ -89,6 +89,20 @@ potwierdził 35 testów Zamówień, 21 Zasobów, 11 Realizacji i 17 scenariuszy
 Playwright. API przyjmuje ostatni dozwolony dzień, a późniejszą datę odrzuca
 bez zapisu zamówienia i zdarzenia.
 
+### Weryfikacja listy zakupów
+
+W lokalnym przebiegu na osobnych bazach i kolejce przeszło 35 testów Zamówień,
+30 Zasobów, 11 Realizacji i 18 scenariuszy Playwright. Sprawdzono także Ruff,
+TypeScript, ESLint, Prettier, budowę frontendu i zgodność migracji.
+
+| Próba | Wynik |
+|---|---|
+| 5 kg na zamówienia, 3 kg wolne, 1 kg minimum | Do kupienia 3 kg. Po doliczeniu 4 kg z wcześniejszego dnia wynik to 7 kg. |
+| Brak receptury i jej uzupełnienie | API zgłasza brak raz dla dania. Po uzupełnieniu przelicza wszystkie porcje bez ponowienia rezerwacji. |
+| Dwie porcje po 0,5 kg, minimum 1 kg, brak zapasu | Menedżer widzi 2 kg. Po przyjęciu 1 kg i ponowieniu rezerwacji zostaje 1 kg do kupienia na minimum. |
+| Ograniczenia dostępu | Menedżer i administrator mają odczyt. Klient, magazynier, kuchnia i kierowca otrzymują 403. |
+| Widok w Chrome | Sprawdzono klawiaturę, długą nazwę, ładowanie, brak receptury, pusty wynik, błąd i ponowienie. Strona mieściła się w 390, 1280 i 1920 px oraz przy emulacji 1536 px ze skalą 1,25. |
+
 ## 9.2 Rejestr usterek
 
 | ID | Okoliczności | Objaw i skutek |

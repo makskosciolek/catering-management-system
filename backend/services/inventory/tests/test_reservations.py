@@ -231,3 +231,88 @@ def test_manager_can_read_purchase_plan_with_safety_stock():
         ],
         "missing_recipes": [],
     }
+
+
+PLAN = f"{BASE}/purchase-plan/"
+
+
+@pytest.mark.django_db
+def test_purchase_plan_shares_free_stock_across_days_and_counts_minimum_once():
+    rice = ingredient("Ryż", "4")
+    rice.minimum = Decimal("1")
+    rice.save()
+    meal = recipe((rice, "1"))
+    for day, portions in [(19, 1), (12, 4), (17, 5), (18, 8)]:
+        event = submitted((meal, portions))
+        event.payload["delivery_date"] = f"2026-11-{day}"
+        apply_order_submitted(event)
+    admin, _ = authenticated_client("admin")
+    counts = OutboxEvent.objects.count()
+    for day, amount in [(11, None), (12, "2.000"), (17, "7.000"), (19, "15.000")]:
+        result = admin.get(PLAN, {"through": f"2026-11-{day}"}).json()
+        assert [line["to_buy"] for line in result["lines"]] == ([amount] if amount else [])
+    rice.refresh_from_db()
+    assert rice.reserved == 1
+    assert OutboxEvent.objects.count() == counts
+    assert Reservation.objects.filter(attempt=1).count() == 4
+
+
+@pytest.mark.django_db
+def test_purchase_plan_recalculates_recipes_and_receipts_before_retry():
+    rice = ingredient("Ryż", "0")
+    meal = recipe((rice, "0.125"))
+    other = uuid4()
+    for _ in range(2):
+        apply_order_submitted(submitted((meal, 2), (other, 1)))
+    client, headers = authenticated_client("admin")
+
+    def get_plan():
+        return client.get(PLAN, {"through": "2026-11-17"}).json()
+
+    result = get_plan()
+    assert result["missing_recipes"] == [str(other)]
+    assert result["lines"][0]["to_buy"] == "0.500"
+    for meal_id in (meal, other):
+        save_recipe(meal_id, [{"ingredient_id": rice.pk, "quantity": Decimal("0.201")}])
+    assert get_plan()["missing_recipes"] == []
+    assert get_plan()["lines"][0]["needed"] == "1.206"
+    response = client.post(
+        f"{BASE}/receipts/", receipt_payload((rice.pk, "1.206")), format="json", **headers
+    )
+    assert response.status_code == 201
+    assert get_plan()["lines"] == []
+
+
+@pytest.mark.django_db
+def test_purchase_plan_ignores_cancelled_and_consumed_orders_but_replenishes_minimum():
+    rice = ingredient("Ryż", "2")
+    rice.minimum = Decimal("1.500")
+    rice.save()
+    meal = recipe((rice, "1"))
+    for quantity, action in [(5, ORDER_CANCELLED), (1, ORDER_PREPARED)]:
+        event = submitted((meal, quantity))
+        apply_order_submitted(event)
+        apply_inventory_event(
+            Event(uuid4(), action, event.order_id, {"delivery_date": "2026-11-17"})
+        )
+    manager, _ = authenticated_client("manager")
+    (line,) = manager.get(PLAN, {"through": "2026-11-17"}).json()["lines"]
+    assert line["needed"] == "0.000"
+    assert line["to_buy"] == "0.500"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("role", ["warehouse", "kitchen", "driver", "customer"])
+def test_purchase_plan_is_restricted_to_management(role):
+    client, _ = authenticated_client(role)
+    assert client.get(PLAN, {"through": "2026-11-17"}).status_code == 403
+
+
+@pytest.mark.django_db
+def test_purchase_plan_requires_date_and_is_read_only():
+    manager, headers = authenticated_client("manager")
+    for params in ({}, {"through": ""}, {"through": "2026-02-29"}):
+        response = manager.get(PLAN, params)
+        assert response.status_code == 400
+        assert "through" in response.json()
+    assert manager.post(PLAN, {}, format="json", **headers).status_code == 405

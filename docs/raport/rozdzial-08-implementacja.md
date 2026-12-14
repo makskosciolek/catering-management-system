@@ -23,7 +23,8 @@ widoki dla swoich ról. Data dostawy ogranicza listę oraz podsumowanie dnia.
 Panel Magazyn pokazuje stan fizyczny, zarezerwowany i dostępny oraz progi
 minimum. Magazynier i administrator dodają składniki, rejestrują dostawy,
 zapisują receptury i ponawiają rezerwacje. Menedżer odczytuje stany, historię
-przyjęć, receptury i wyniki rezerwacji.
+przyjęć, receptury i wyniki rezerwacji. Razem z administratorem ma też dostęp
+do listy zakupów z informacją o brakujących recepturach.
 
 ## 8.2 Mapowanie architektury na strukturę projektu
 
@@ -59,7 +60,10 @@ zwraca liczniki dla wybranego zbioru zamówień. `health/` sprawdza połączenie
 API z własną bazą. `docs/` udostępnia opis interaktywny.
 
 Zasoby udostępniają `/api/inventory/v1/` z punktami `ingredients/`, `receipts/`,
-`recipes/{meal_id}/` i `reservations/{order_id}/retry/`. Panel korzysta ze
+`recipes/{meal_id}/` i `reservations/{order_id}/retry/`.
+`GET purchase-plan/?through=RRRR-MM-DD` zwraca jedną listę zakupów
+dla wszystkich dostaw do wskazanej daty włącznie. [Reguły obliczeń](../inventory.md#3-lista-zakupów)
+uwzględniają również uzupełnienie minimum. Panel korzysta ze
 wspólnego klienta obsługującego sesję, CSRF i błędy. W razie utraty odpowiedzi
 na zapis przyjęcia przeglądarka ponawia żądanie z zapisanym UUID i danymi
 dostawy. Serwis zwraca istniejący wpis i zapas pozostaje naliczony jednokrotnie.

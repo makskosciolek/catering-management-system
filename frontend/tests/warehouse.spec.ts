@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { Ingredient, ReceiptInput, Recipe, Reservation } from '../src/api/inventory-client'
 import type { Order } from '../src/api/client'
+import { signIn } from './session'
 import { orderCode } from '../src/format'
 
 async function logIn(page: Page, account: string) {
@@ -80,6 +81,9 @@ test('magazynier widzi zapas i wszystkie wyniki rezerwacji', async ({ page }, in
   })
   await page.goto('/login')
   await logIn(page, 'Dane magazyniera')
+  await expect(page).toHaveURL(/\/warehouse$/)
+  await expect(page.getByRole('link', { name: 'Lista zakupów' })).toHaveCount(0)
+  await page.goto('/warehouse/purchase-plan')
   await expect(page).toHaveURL(/\/warehouse$/)
   const table = page.getByRole('table', { name: 'Stany składników' })
   await expect(table.getByText('1,625\u00a0kg').first()).toBeVisible()
@@ -318,6 +322,7 @@ test('receptura, przyjęcie i ponowienie zmieniają status zamówienia', async (
   const recipe: Recipe = await original.json()
 
   const customer = await browser.newContext({ baseURL })
+  const manager = await browser.newContext({ baseURL })
   try {
     const additionalLine = page.getByRole('button', { name: 'Usuń pozycję 2' })
     await additionalLine.click()
@@ -363,6 +368,14 @@ test('receptura, przyjęcie i ponowienie zmieniają status zamówienia', async (
       .filter({ hasText: orderCode(order.id) })
       .first()
     await expect(reservation).toContainText(ingredient)
+    await signIn(manager.request, 'manager@smakbox.example')
+    const purchases = await manager.newPage()
+    await purchases.goto('/warehouse')
+    await purchases.getByRole('link', { name: 'Lista zakupów' }).click()
+    await purchases.getByLabel('Dostawy do dnia włącznie').fill(deliveryDate)
+    const row = purchases.getByRole('row').filter({ hasText: ingredient })
+    const toBuy = row.locator('td[data-label="Do kupienia"]')
+    await expect(toBuy).toHaveText('2\u00a0kg')
     await page.getByRole('link', { name: 'Przyjęcia', exact: true }).click()
     await fillReceipt(page, 'Dostawca składnika do receptury', ingredient, '1')
     await page.getByRole('button', { name: 'Zapisz przyjęcie' }).click()
@@ -373,7 +386,12 @@ test('receptura, przyjęcie i ponowienie zmieniają status zamówienia', async (
     await expect(client.getByText('Składniki zarezerwowane', { exact: true })).toBeVisible({
       timeout: 15_000,
     })
+    await expect(toBuy).toHaveText('1\u00a0kg', { timeout: 10_000 })
+    await expect(row.locator('td[data-label="Na zamówienia"]')).toHaveText('0\u00a0kg', {
+      timeout: 10_000,
+    })
   } finally {
+    await manager.close()
     await customer.close()
     const restored = await page.request.put(recipePath, {
       headers: await csrfHeaders(page),

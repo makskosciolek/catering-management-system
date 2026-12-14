@@ -18,7 +18,7 @@ różne firmy kateringowe bez utrzymywania własnej infrastruktury IT.
 | Mikroserwis | Zakres | Stan w tej wersji |
 |---|---|---|
 | Zamówienia (`orders`) | Konta, menu, koszyk, zamówienia, historia klienta i statystyki sprzedaży | Działają obsługa zamówień, publikacja zdarzeń oraz liczniki zamówień i porcji. Wartość sprzedaży i popularność dań są planowane. |
-| Zasoby (`inventory`) | Przyjęcia składników, receptury, rezerwacje i planowanie zapotrzebowania | Panel obsługuje składniki, przyjęcia, receptury i ponowienia rezerwacji. Serwis rezerwuje składniki na podstawie zdarzeń zamówień. |
+| Zasoby (`inventory`) | Przyjęcia składników, receptury, rezerwacje i planowanie zapotrzebowania | Panel obsługuje składniki, przyjęcia, receptury, ponowienia rezerwacji i [listę zakupów](docs/inventory.md#3-lista-zakupów). Serwis rezerwuje składniki na podstawie zdarzeń zamówień. |
 | Realizacja (`fulfillment`) | Lista produkcyjna kuchni, przydział i obsługa dostaw oraz wskaźniki ich wykonania | API obsługuje produkcję, ręczny przydział i wynik dostawy. Klient widzi postęp aż do zakończenia dostawy. |
 
 ### Role użytkowników

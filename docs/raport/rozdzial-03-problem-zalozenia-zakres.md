@@ -189,7 +189,7 @@ implementacji poszczególnych funkcji opisano w rozdziałach 5 i 8.
 | Dostawy | Ręczny przydział kierowcom, statusy i dzienne podsumowanie dostaw w Realizacji | Tak, przydział według stref przewidziano w dalszym rozwoju |
 | Statystyki sprzedaży | Podsumowania zamówień, porcji i sprzedaży oraz popularność dań w Zamówieniach | Częściowo (liczba zamówień i porcji) |
 | Magazyn | Ewidencja składników, przyjęcia, receptury i rezerwacje | Tak, także ponowienie po uzupełnieniu braku i rozliczenie po przygotowaniu |
-| Planowanie zapotrzebowania | Wyliczanie ilości składników z zamówionych porcji i receptur, a następnie z prognoz popytu | Dalszy rozwój |
+| Planowanie zapotrzebowania | Lista zakupów dla zamówionych porcji z uwzględnieniem receptur, wolnego zapasu i minimum | Tak, bez prognoz popytu |
 | Zarządzanie personelem | Konta pracowników, role, grafiki i wyznaczanie obsady | Częściowo (konta i role) |
 | Zarządzanie relacjami z dostawcami | Katalog dostawców, zamówienia składników | Nie (opis w architekturze) |
 | Księgowość | Faktury, płatności, rozliczenia | Nie (integracja z systemem zewnętrznym opisana w architekturze) |

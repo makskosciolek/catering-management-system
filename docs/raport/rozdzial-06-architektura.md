@@ -191,7 +191,7 @@ Realizacja sprawdza aktualne role w Zamówieniach i odbiera zdarzenia przez
 RabbitMQ. API udostępnia listę produkcji i obsługuje postęp kuchni.
 Widoki kuchni, przydziału i kierowcy korzystają z tego samego API. Realizacja
 zapisuje przydział i wynik, a Zamówienia udostępniają klientowi jego aktualny status.
-Prognozy, planowanie zapotrzebowania i pełniejsze statystyki sprzedaży należą
+Prognozy i pełniejsze statystyki sprzedaży należą
 do dalszego rozwoju.
 
 ### 6.3.3 Poziom technologiczny
@@ -222,8 +222,10 @@ dekompozycję na moduły, wzorzec warstwowy wewnątrz serwisu oraz model danych.
 Każdy mikroserwis ma własną bazę i korzysta z danych, które zapisuje sam albo
 otrzymuje przez ustalone kontrakty. Zasoby zapisują dane ze zdarzeń
 o zamówieniach, w tym identyfikatory dań, liczbę porcji i termin dostawy.
-Moduł planowania wykorzysta tę historię i receptury do wyliczenia potrzebnych
-ilości składników. Przeliczanie prognozy i składanie zamówień są odrębnymi operacjami.
+Lista zakupów korzysta z tych danych i bieżących receptur. Odczyt w jednej
+transakcji PostgreSQL z poziomem izolacji `REPEATABLE READ` zapewnia spójny
+obraz rezerwacji, receptur i stanów, również gdy magazynier ponawia rezerwację.
+Obliczenie nie wymaga nowej tabeli ani wywołania bazy innego serwisu.
 
 ### 6.4.2 Wzorzec warstwowy wewnątrz serwisu
 
@@ -382,7 +384,7 @@ Diagram pokazuje połączenia w prototypie. Odrzucone wiadomości trafiają do k
 |---|---|
 | Aplikacja webowa | Klient interfejsu REST, działa w przeglądarce |
 | Zamówienia (API) | Zapisuje zamówienia i dane w skrzynce nadawczej. Udostępnia statystyki sprzedaży. |
-| Zasoby (API) | Obsługuje składniki, przyjęcia, receptury i rezerwacje. Plan zapotrzebowania jest przewidziany w dalszej pracy. |
+| Zasoby (API) | Obsługuje składniki, przyjęcia, receptury i rezerwacje. Wylicza brakujące ilości do kupienia. |
 | Realizacja (API) | Obsługuje dzienny plan kuchni, przydziały, kontakt kierowcy, wyniki i podsumowania dostaw. |
 | Procesy zdarzeń | Publikują wpisy ze skrzynki nadawczej i obsługują zdarzenia z kolejek przypisanych usługom. |
 | Broker komunikatów | Rozdziela zdarzenia do kolejek subskrybentów |

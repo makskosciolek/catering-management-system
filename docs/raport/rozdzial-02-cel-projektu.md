@@ -26,7 +26,8 @@ kateringowe, które nie posiadają własnego działu IT ani infrastruktury serwe
 5. Przetestowanie systemu, udokumentowanie wykrytych błędów i wprowadzonych poprawek
    oraz przygotowanie systemu do wdrożenia w kontenerach.
 
-Planowanie zapotrzebowania, prognozy popytu, pełniejsze statystyki sprzedaży
+Menedżer może zaplanować zakupy do wybranego dnia na podstawie zamówień,
+receptur i dostępnego zapasu. Prognozy popytu, pełniejsze statystyki sprzedaży
 i planowanie obsady należą do dalszego rozwoju produktu.
 
 W Raporcie 1 kryterium odbioru obejmuje dwa zakończenia tego samego procesu.

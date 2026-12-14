@@ -21,7 +21,7 @@ biznesowe, które system musi spełnić.
 |---|---|
 | Przyjęcie zamówienia | Klient samodzielnie składa zamówienie w aplikacji internetowej, wybierając dietę, kaloryczność i okres; otrzymuje potwierdzenie i może śledzić status. Dane trafiają bezpośrednio do systemu, bez przepisywania. |
 | Planowanie produkcji | System automatycznie generuje listę produkcyjną na dany dzień na podstawie aktywnych zamówień; kuchnia oznacza w systemie postęp przygotowania. |
-| Zakupy składników | Zasoby wykorzystują zamówione i prognozowane porcje oraz receptury, aby wyliczyć zapotrzebowanie na składniki na kolejne dni. |
+| Zakupy składników | Menedżer wybiera datę graniczną i otrzymuje listę składników do kupienia. Brak receptury oznacza niepełny wynik. |
 | Planowanie personelu | W docelowym produkcie firma korzysta z prognozy popytu, by dobrać obsadę kuchni i kierowców. |
 | Dostawy | W prototypie menedżer wybiera aktywnego kierowcę. Kierowca zapisuje wynik na telefonie, a klient i firma widzą status. Podział według stref należy do dalszego rozwoju. |
 | Analiza działalności | Panel menedżera prezentuje statystyki sprzedaży z Zamówień, wskaźniki dostaw z Realizacji oraz plan zapotrzebowania z Zasobów. |
@@ -39,7 +39,7 @@ biznesowe, które system musi spełnić.
 | BR-07 | Firma nie musi utrzymywać własnej infrastruktury IT | Brak działu IT w typowej firmie kateringowej |
 | BR-08 | System można rozwijać o kolejne moduły (księgowość, dostawcy) bez przebudowy całości | Rozwój firmy i produktu w czasie |
 
-BR-04 obejmuje docelowe planowanie składników i personelu. W Raporcie 1 Zasoby rezerwują składniki dla konkretnych zamówień. Plan zakupów i prognozy pozostają w dalszym rozwoju.
+BR-04 obejmuje docelowe planowanie składników i personelu. W Raporcie 1 Zasoby rezerwują składniki dla konkretnych zamówień. Obecna wersja wylicza zakupy dla znanych zamówień. Prognozy pozostają w dalszym rozwoju.
 
 ## 4.4 Oczekiwane efekty wdrożenia
 

@@ -11,7 +11,7 @@ systemu na elementy strukturalne architektury opisane w rozdziale 6.
 |---|---|---|---|---|
 | F-01 | Obsługa klienta | Rejestracja i logowanie, przeglądanie menu, koszyk, składanie zamówień, historia zamówień | Serwis zamówień (`orders`) | Zrealizowana (raport 1) |
 | F-02 | Zarządzanie relacjami z klientami (CRM) | Profil klienta, dane kontaktowe, historia zamówień, alergeny i preferencje, reklamacje | Serwis zamówień (`orders`) | Częściowo: profil i historia |
-| F-03 | Planowanie zasobów | Stany magazynowe, przyjęcia, receptury, rezerwacje i zapotrzebowanie | Zasoby (`inventory`) | Działają ewidencja składników, przyjęcia, receptury i rezerwacje. Planowanie zapotrzebowania przewidziano w dalszym rozwoju. |
+| F-03 | Planowanie zasobów | Stany magazynowe, przyjęcia, receptury, rezerwacje i zapotrzebowanie | Zasoby (`inventory`) | Działają ewidencja składników, przyjęcia, receptury i rezerwacje. Panel wylicza zakupy do wybranego dnia. |
 | F-04 | Zarządzanie relacjami z dostawcami | Katalog dostawców, zamówienia składników, kontrola dostaw surowców | Zasoby (`inventory`) | Przyjęcia zawierają nazwę dostawcy. Katalog i zamówienia składników należą do wizji pełnego produktu. |
 | F-05 | Planowanie operacyjne | Lista produkcyjna dla kuchni na wybrany dzień, statusy przygotowania posiłków | Serwis realizacji (`fulfillment`) | Kuchnia wybiera dzień, odczytuje sumy porcji i zapisuje postęp. |
 | F-06 | Dostawy | Przydział kierowcom, statusy i potwierdzenie doręczenia | Realizacja (`fulfillment`) | Działają ręczny przydział i zapis wyniku dostawy. Strefy przewidziano w dalszym rozwoju. |
@@ -62,8 +62,8 @@ Macierz uprawnień (T – pełny dostęp, W – tylko własne dane, O – tylko 
 
 W prototypie działają menu, zamówienia, podsumowania, profile oraz panel Magazyn.
 Lista produkcyjna, przydział i zapis wyniku sprawdzają aktualną rolę w API.
-Kierowca ma dostęp do kontaktu przy swojej otwartej dostawie. Uprawnienia do
-planowania i prognoz opisują dalszy rozwój.
+Kierowca ma dostęp do kontaktu przy swojej otwartej dostawie. Listę zakupów
+odczytują menedżer i administrator. Prognozy pozostają w planach.
 
 ## 5.3 Interesariusze
 
@@ -120,7 +120,7 @@ Status **Z** oznacza funkcję działającą w prototypie, a **P** funkcję plano
 | FR-16 | Ewidencja składników | Magazynier wyświetla stany, dodaje składniki, zapisuje dostawy i przegląda historię przyjęć. | Z (panel i API), P (edycja i usuwanie składników) |
 | FR-17 | Receptury | Dla dania można zapisać listę składników z ilością na porcję. | Z (panel i API) |
 | FR-18 | Rezerwacja składników | Po `order.submitted` system rezerwuje składniki i przekazuje Zamówieniom wynik. Po uzupełnieniu zapasu lub receptury magazynier może ponowić rezerwację. | Z |
-| FR-19 | Zapotrzebowanie na składniki | Zasoby przeliczają niezabezpieczone porcje z dostawą do wybranego dnia włącznie według receptur. Sygnalizują brak receptury. | P. Prognozy osobno w FR-26. |
+| FR-19 | Zapotrzebowanie na składniki | Zasoby przeliczają niezabezpieczone porcje z dostawą do wybranego dnia włącznie według receptur. Sygnalizują brak receptury. | Z dla złożonych zamówień. Prognozy osobno w FR-26. |
 
 Wizja pełnego produktu obejmuje także ewidencję wyposażenia. Pracownicy
 przeglądają wykaz sprzętu i akcesoriów używanych w kuchni oraz przy dostawach.
@@ -141,7 +141,7 @@ przeglądają wykaz sprzętu i akcesoriów używanych w kuchni oraz przy dostawa
 |---|---|---|---|
 | FR-25 | Statystyki sprzedaży | Zamówienia udostępniają menedżerowi liczbę zamówień i porcji, łączną wartość zamówień według zapisanych cen i popularność dań w wybranym okresie. | Z dla dziennej liczby zamówień i porcji (FR-13). Pozostałe wskaźniki są planowane. |
 | FR-26 | Prognoza liczby zamówień | Zasoby prognozują liczbę zamówień i porcji na kolejne dni na podstawie historii zdarzeń, z uwzględnieniem dnia tygodnia. Prognoza jest wejściem do FR-19. | P |
-| FR-27 | Współczynniki zasobów | Menedżer i administrator odczytują [listę zakupów](../inventory.md#3-lista-zakupów) z uwzględnieniem wolnego zapasu i minimum. Docelowo obliczenia obejmą także prognozowany popyt. Wyliczanie minimalnej i optymalnej obsady kuchni oraz kierowców należy do wizji pełnego produktu. | P w zakresie składników |
+| FR-27 | Współczynniki zasobów | Menedżer i administrator odczytują [listę zakupów](../inventory.md#3-lista-zakupów) z uwzględnieniem wolnego zapasu i minimum. Docelowo obliczenia obejmą także prognozowany popyt. Wyliczanie minimalnej i optymalnej obsady kuchni oraz kierowców należy do wizji pełnego produktu. | Częściowo. Działa lista zakupów bez prognoz. |
 | FR-28 | Raporty | Menedżer może pobrać raport dzienny i okresowy. Źródłem statystyk sprzedaży są Zamówienia, wskaźników dostaw Realizacja, a planu składników Zasoby. | P |
 
 ## 5.5 Wymagania niefunkcjonalne
