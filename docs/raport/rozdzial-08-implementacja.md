@@ -117,3 +117,8 @@ i konta demonstracyjne mają dane fikcyjne. PostgreSQL i RabbitMQ działają
 w Dockerze, natomiast API, proces publikacji i Vite uruchamiają się
 na komputerze deweloperskim. Testy przeglądarkowe można uruchomić w osobnym
 projekcie Compose ze świeżą bazą i brokerem.
+
+[Wersja do prób na jednym komputerze](../instalacja.md) ma osobne ustawienia
+i wolumeny. Obrazy zawierają zależności z plików blokad. Skrypt uruchamia
+migracje przed wystawieniem API, a po starcie sprawdza usługi i odbiorców
+zdarzeń. Dane demonstracyjne wczytuje się osobnym poleceniem.

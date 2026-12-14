@@ -431,7 +431,7 @@ zdarzenie ma unikalny identyfikator, po którym odbiorca rozpoznaje duplikaty.
 
 ## 6.6 Wzorzec alokacyjny
 
-Diagram pokazuje planowane wdrożenie w Docker Compose. Każdy mikroserwis
+Diagram pokazuje lokalne wdrożenie w Docker Compose. Każdy mikroserwis
 uruchamia API i proces obsługi zdarzeń w oddzielnych kontenerach. Jeden
 serwer PostgreSQL przechowuje trzy bazy, każdą z osobnym kontem usługi.
 
@@ -483,9 +483,11 @@ flowchart TB
 | RabbitMQ | Kontener Docker Compose, porty 5672 i 15672 | Kontener lub usługa zarządzana |
 | Kierowanie ruchu `/api/orders`, `/api/inventory`, `/api/fulfillment` | Proxy serwera Vite | Reverse proxy |
 
-Docker Compose uruchamia bazę i broker w środowisku deweloperskim. Raport 2
-obejmuje uruchomienie całej aplikacji w Compose i wdrożenie próbne. Każda
-usługa łączy się z własną bazą i może być uruchamiana niezależnie.
+Wersja do prób działa na jednym komputerze w osobnym [projekcie Compose](../../compose.pilot.yaml).
+Jedynie Nginx nasłuchuje na porcie komputera, domyślnie 127.0.0.1:8080.
+Trzy API Gunicorn, trzy procesy zdarzeń, PostgreSQL oraz RabbitMQ korzystają
+z wewnętrznej sieci. Dane i kolejki mają osobne wolumeny. Próba techniczna
+na jednej maszynie nie sprawdza wysokiej dostępności usługi SaaS.
 
 ## 6.7 Wpływ architektury na atrybuty jakości
 

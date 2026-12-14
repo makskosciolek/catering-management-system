@@ -147,7 +147,8 @@ wymaganie NFR-12.
 | Narzędzie | Zastosowanie | Uzasadnienie |
 |---|---|---|
 | Git, GitHub | Kontrola wersji, wspólne repozytorium | Standard branżowy; historia commitów dokumentuje przebieg prac |
-| Docker, Docker Compose | Uruchamianie PostgreSQL i RabbitMQ | Identyczne środowisko u obu członków zespołu, brak ręcznej instalacji |
+| Gunicorn i Nginx | Uruchomienie Django, kierowanie żądań i obsługa plików statycznych | Jeden adres dla przeglądarki i trzech API |
+| Docker, Docker Compose | Uruchamianie infrastruktury lub całej aplikacji | Identyczne środowisko u obu członków zespołu, brak ręcznej instalacji |
 | uv | Zależności i środowisko Pythona | Jeden plik blokady wersji, obsługa wielu serwisów w jednym repozytorium |
 | pytest, pytest-django | Testy automatyczne backendu | Zwięzły zapis testów, testy na prawdziwej bazie PostgreSQL |
 | ruff | Formatowanie i statyczna analiza Pythona | Jedno szybkie narzędzie zamiast kilku |

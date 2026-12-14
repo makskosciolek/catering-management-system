@@ -8,6 +8,7 @@ esac
 
 case "$1" in
     api)
+        python "services/$SERVICE/manage.py" migrate --noinput
         exec gunicorn "cateringhub_${SERVICE}.wsgi:application" \
             --bind 0.0.0.0:8000 --workers 2 --threads 2 --worker-tmp-dir /tmp
         ;;

@@ -45,9 +45,13 @@ zamówień do zakładki **Dostawy**, wybiera dzień i przydziela spakowane zamó
 - **Konteneryzacja:** Docker, Docker Compose
 - **Kontrola wersji:** Git, GitHub
 
-W środowisku demonstracyjnym Docker Compose uruchamia PostgreSQL i RabbitMQ.
-Docelowo w Compose osobne kontenery uruchomią API i proces obsługi zdarzeń
-każdego mikroserwisu. Pełny pakiet Compose i pilotaż są częścią Raportu 2.
+## Wersja do prób na jednym komputerze
+
+Przy uruchomionym Docker Desktop wykonaj w PowerShell 7.2 lub nowszym
+`pwsh -File scripts/pilot.ps1 start`. Aby wczytać dane demonstracyjne, wykonaj
+`pwsh -File scripts/pilot.ps1 demo`. Otwórz [SmakBox](http://127.0.0.1:8080).
+[Instrukcja instalacji](docs/instalacja.md) opisuje osobną konfigurację, kontrolę
+stanu i zatrzymanie bez utraty danych.
 
 ## Uruchomienie lokalne
 
@@ -167,7 +171,8 @@ cateringhub/
 ├── frontend/       # aplikacja kliencka i panel pracowników (React + TypeScript)
 ├── infra/          # skrypty inicjalizujące bazy danych
 ├── scripts/        # skrypty uruchamiające środowisko lokalne
-├── compose.yaml    # PostgreSQL i RabbitMQ w kontenerach
+├── compose.yaml    # PostgreSQL i RabbitMQ do pracy nad kodem
+├── compose.pilot.yaml  # pełna aplikacja na jednym komputerze
 └── docs/
     ├── api/        # specyfikacja OpenAPI
     ├── raport/     # kolejne rozdziały i wersje raportu z projektu

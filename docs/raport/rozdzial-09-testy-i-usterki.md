@@ -103,6 +103,16 @@ TypeScript, ESLint, Prettier, budowę frontendu i zgodność migracji.
 | Ograniczenia dostępu | Menedżer i administrator mają odczyt. Klient, magazynier, kuchnia i kierowca otrzymują 403. |
 | Widok w Chrome | Sprawdzono klawiaturę, długą nazwę, ładowanie, brak receptury, pusty wynik, błąd i ponowienie. Strona mieściła się w 390, 1280 i 1920 px oraz przy emulacji 1536 px ze skalą 1,25. |
 
+### Próba techniczna instalacji lokalnej
+
+Na czystych wolumenach uruchomiono dziewięć kontenerów. Oba scenariusze
+Playwright od koszyka po wynik dostawy przeszły przez Nginx. Sprawdzono
+również otwarcie widoku zakupów po odświeżeniu, pliki panelu Django i Swaggera
+oraz odpowiedź 404 na próbę wejścia z przeglądarki do `/internal/`.
+Po zatrzymaniu, uruchomieniu i ponownym wczytaniu danych demo pozostały
+cztery zamówienia, cztery rezerwacje i dwie dostawy z dotychczasowymi wynikami.
+To sprawdzenie techniczne wykonano bez udziału użytkownika końcowego.
+
 ## 9.2 Rejestr usterek
 
 | ID | Okoliczności | Objaw i skutek |

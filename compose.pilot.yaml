@@ -1,0 +1,144 @@
+name: cateringhub-pilot
+
+x-common: &common
+  DJANGO_DEBUG: "false"
+  DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,orders-api
+  CSRF_TRUSTED_ORIGINS: http://127.0.0.1:${PILOT_PORT:-8080}
+  COOKIE_SECURE: "false"
+  DJANGO_SECRET_KEY: ${PILOT_DJANGO_SECRET:?Missing Django key}
+  JWT_SIGNING_KEY: ${PILOT_JWT_SECRET:?Missing JWT key}
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  ORDERS_API_URL: http://orders-api:8000
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_USER: cateringhub
+  RABBITMQ_PASSWORD: ${PILOT_RABBITMQ_PASSWORD:?Missing broker password}
+
+x-api: &api
+  image: cateringhub-pilot-backend:local
+  pull_policy: never
+  restart: unless-stopped
+  depends_on:
+    postgres: {condition: service_healthy}
+  healthcheck:
+    test:
+      - CMD
+      - python
+      - -c
+      - >-
+        import os, urllib.request;
+        urllib.request.urlopen('http://127.0.0.1:8000/api/' + os.environ['SERVICE'] + '/v1/health/', timeout=3)
+    interval: 10s
+    start_period: 30s
+    start_interval: 2s
+    timeout: 5s
+    retries: 6
+
+x-worker: &worker
+  image: cateringhub-pilot-backend:local
+  pull_policy: never
+  restart: unless-stopped
+  command: ["worker"]
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cateringhub_admin
+      POSTGRES_PASSWORD: ${PILOT_POSTGRES_PASSWORD:?Missing database password}
+      ORDERS_DB_PASSWORD: ${PILOT_ORDERS_PASSWORD:?Missing orders password}
+      INVENTORY_DB_PASSWORD: ${PILOT_INVENTORY_PASSWORD:?Missing inventory password}
+      FULFILLMENT_DB_PASSWORD: ${PILOT_FULFILLMENT_PASSWORD:?Missing fulfillment password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sh:/docker-entrypoint-initdb.d/01-databases.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "cateringhub_admin", "-d", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    restart: unless-stopped
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: cateringhub
+      RABBITMQ_DEFAULT_PASS: ${PILOT_RABBITMQ_PASSWORD:?Missing broker password}
+      RABBITMQ_DEFAULT_VHOST: cateringhub
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 10s
+      start_period: 40s
+      start_interval: 4s
+      timeout: 7s
+      retries: 8
+
+  orders-api:
+    <<: *api
+    build: {context: ., target: backend}
+    environment: &orders
+      <<: *common
+      SERVICE: orders
+      ORDERS_DB_PASSWORD: ${PILOT_ORDERS_PASSWORD:?Missing orders password}
+
+  orders-worker:
+    <<: *worker
+    environment: *orders
+    depends_on:
+      orders-api: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+
+  inventory-api:
+    <<: *api
+    environment: &inventory
+      <<: *common
+      SERVICE: inventory
+      INVENTORY_DB_PASSWORD: ${PILOT_INVENTORY_PASSWORD:?Missing inventory password}
+
+  inventory-worker:
+    <<: *worker
+    environment: *inventory
+    depends_on:
+      inventory-api: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+
+  fulfillment-api:
+    <<: *api
+    environment: &fulfillment
+      <<: *common
+      SERVICE: fulfillment
+      FULFILLMENT_DB_PASSWORD: ${PILOT_FULFILLMENT_PASSWORD:?Missing fulfillment password}
+
+  fulfillment-worker:
+    <<: *worker
+    environment: *fulfillment
+    depends_on:
+      fulfillment-api: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+
+  web:
+    image: cateringhub-pilot-web:local
+    build: {context: ., target: web}
+    pull_policy: never
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PILOT_PORT:-8080}:8080"
+    depends_on:
+      orders-api: {condition: service_healthy}
+      inventory-api: {condition: service_healthy}
+      fulfillment-api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      start_period: 20s
+      start_interval: 2s
+      timeout: 4s
+      retries: 5
+
+volumes:
+  postgres_data:
+  rabbitmq_data:

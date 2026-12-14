@@ -1,0 +1,57 @@
+#Requires -Version 7.2
+$ErrorActionPreference = 'Stop'
+$pilotRoot = Split-Path $PSScriptRoot -Parent
+$pilotFile = Join-Path $pilotRoot '.env.pilot'
+$pilotCompose = Join-Path $pilotRoot 'compose.pilot.yaml'
+$pilotServices = @('orders', 'inventory', 'fulfillment')
+$pilotProject = 'cateringhub-pilot'
+$pilotPort = 8080
+
+function Invoke-PilotCompose {
+    $previousPort = $env:PILOT_PORT
+    try {
+        $env:PILOT_PORT = "$pilotPort"
+        & docker compose --env-file $pilotFile -f $pilotCompose -p $pilotProject @args
+        if ($LASTEXITCODE -ne 0) { throw "Docker Compose zakończył polecenie $($args[0]) błędem." }
+    } finally {
+        $env:PILOT_PORT = $previousPort
+    }
+}
+
+function Assert-PilotConfiguration {
+    if (-not (Test-Path -LiteralPath $pilotFile -PathType Leaf)) {
+        throw 'Brak .env.pilot. Przywróć konfigurację zgodną z wolumenami.'
+    }
+    if (Select-String -LiteralPath $pilotFile -Pattern 'replace-with-' -Quiet) {
+        throw 'W pliku .env.pilot zostały przykładowe wartości.'
+    }
+    Invoke-PilotCompose config --quiet
+}
+
+function Test-PilotApi {
+    $url = "http://127.0.0.1:$pilotPort"
+    foreach ($service in $pilotServices) {
+        $health = Invoke-RestMethod "$url/api/$service/v1/health/" -TimeoutSec 10
+        if ($health.status -ne 'ok' -or $health.service -ne $service) {
+            throw "Nieprawidłowa odpowiedź usługi $service."
+        }
+    }
+    Write-Output "Trzy API odpowiadają pod adresem $url"
+}
+
+function Get-PilotQueues {
+    $result = Invoke-PilotCompose exec -T rabbitmq rabbitmqctl -q list_queues -p cateringhub name messages_ready messages_unacknowledged consumers --formatter json
+    ConvertFrom-Json -InputObject ($result -join "`n")
+}
+
+function Wait-PilotConsumers {
+    $expected = @('cateringhub.inventory.events', 'cateringhub.orders.stock', 'cateringhub.fulfillment.events')
+    $deadline = [DateTime]::UtcNow.AddSeconds(60)
+    do {
+        $queues = @(Get-PilotQueues)
+        $active = @($queues | Where-Object { $_.name -in $expected -and $_.consumers -gt 0 })
+        if ($active.Count -eq $expected.Count) { return }
+        Start-Sleep -Seconds 2
+    } while ([DateTime]::UtcNow -lt $deadline)
+    throw 'Brakuje odbiorców zdarzeń. Sprawdź logi procesów worker.'
+}
