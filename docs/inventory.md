@@ -83,9 +83,32 @@ Pełny opis pól i odpowiedzi jest w [specyfikacji OpenAPI](api/inventory.openap
 i [Swagger UI](http://localhost:5173/api/inventory/v1/docs/). Przy żądaniach
 `POST` i `PUT` przekaż ciasteczka z logowania i nagłówek `X-CSRFToken`.
 
-## 3. Co zostało
+## 3. Projekt listy zakupów
 
-Wyliczać plan zapotrzebowania.
+Menedżer i administrator wybierają ostatni dzień dostawy. Zapytanie
+`GET /api/inventory/v1/purchase-plan/?through=2026-11-17` obejmuje również
+wcześniejsze niezrealizowane zamówienia. Brak lub błąd daty oznacza odpowiedź
+400. Odczyt nie zmienia rezerwacji i nie wysyła zamówienia do dostawcy.
+
+1. Zasoby uwzględniają wszystkie rezerwacje ze statusem `shortage` do podanej
+   daty włącznie. Rezerwacja obejmuje całe zamówienie albo nic, dlatego trzeba
+   przeliczyć wszystkie jego pozycje według bieżących receptur. Zapisane przy
+   ostatniej próbie braki mogą być już nieaktualne.
+2. Dla każdego składnika sumujemy ilość na porcję pomnożoną przez liczbę porcji.
+   Jeśli brakuje receptury, wynik jest niepełny. Odpowiedź zawiera identyfikatory
+   pominiętych dań w `missing_recipes` i obliczenia dla znanych receptur.
+3. Wolny zapas to stan fizyczny pomniejszony o wszystkie ważne rezerwacje,
+   również późniejsze. Zamówień pokrytych rezerwacją, anulowanych i zużytych
+   składników nie doliczamy ponownie.
+4. Ilość do kupienia to `max(0, potrzeba + minimum − wolny zapas)`. Minimum
+   uwzględniamy raz na składnik, także przy zerowym popycie. Lista `lines`
+   zawiera wyłącznie dodatnie wyniki w jednostkach magazynu. Przy każdej
+   pozycji widać potrzebę, minimum, wolny zapas i jedną ilość do kupienia.
+
+Przy zapotrzebowaniu 5 kg, wolnym zapasie 3 kg i minimum 1 kg trzeba kupić
+3 kg. Jeżeli wcześniejsze zamówienie wymaga jeszcze 4 kg, wynik wzrasta do
+7 kg. Zmiana daty, przyjęcie lub poprawka receptury wpływają na kolejny odczyt.
+Zmiany z innych usług są widoczne po obsłużeniu zdarzeń przez Zasoby.
 
 ## 4. Odzyskiwanie zdarzeń
 

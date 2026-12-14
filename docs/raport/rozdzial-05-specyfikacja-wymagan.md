@@ -120,7 +120,7 @@ Status **Z** oznacza funkcję działającą w prototypie, a **P** funkcję plano
 | FR-16 | Ewidencja składników | Magazynier wyświetla stany, dodaje składniki, zapisuje dostawy i przegląda historię przyjęć. | Z (panel i API), P (edycja i usuwanie składników) |
 | FR-17 | Receptury | Dla dania można zapisać listę składników z ilością na porcję. | Z (panel i API) |
 | FR-18 | Rezerwacja składników | Po `order.submitted` system rezerwuje składniki i przekazuje Zamówieniom wynik. Po uzupełnieniu zapasu lub receptury magazynier może ponowić rezerwację. | Z |
-| FR-19 | Zapotrzebowanie na składniki | Moduł planowania w Zasobach przelicza zamówione i prognozowane porcje na ilości składników według receptur. | P |
+| FR-19 | Zapotrzebowanie na składniki | Zasoby przeliczają niezabezpieczone porcje z dostawą do wybranego dnia włącznie według receptur. Sygnalizują brak receptury. | P. Prognozy osobno w FR-26. |
 
 Wizja pełnego produktu obejmuje także ewidencję wyposażenia. Pracownicy
 przeglądają wykaz sprzętu i akcesoriów używanych w kuchni oraz przy dostawach.
@@ -141,7 +141,7 @@ przeglądają wykaz sprzętu i akcesoriów używanych w kuchni oraz przy dostawa
 |---|---|---|---|
 | FR-25 | Statystyki sprzedaży | Zamówienia udostępniają menedżerowi liczbę zamówień i porcji, łączną wartość zamówień według zapisanych cen i popularność dań w wybranym okresie. | Z dla dziennej liczby zamówień i porcji (FR-13). Pozostałe wskaźniki są planowane. |
 | FR-26 | Prognoza liczby zamówień | Zasoby prognozują liczbę zamówień i porcji na kolejne dni na podstawie historii zdarzeń, z uwzględnieniem dnia tygodnia. Prognoza jest wejściem do FR-19. | P |
-| FR-27 | Współczynniki zasobów | Zasoby wyliczają ilości składników dla prognozowanego popytu. Wyliczanie minimalnej i optymalnej obsady kuchni oraz kierowców należy do wizji pełnego produktu. | P w zakresie składników |
+| FR-27 | Współczynniki zasobów | Menedżer i administrator odczytują [listę zakupów](../inventory.md#3-projekt-listy-zakupów) z uwzględnieniem wolnego zapasu i minimum. Docelowo obliczenia obejmą także prognozowany popyt. Wyliczanie minimalnej i optymalnej obsady kuchni oraz kierowców należy do wizji pełnego produktu. | P w zakresie składników |
 | FR-28 | Raporty | Menedżer może pobrać raport dzienny i okresowy. Źródłem statystyk sprzedaży są Zamówienia, wskaźników dostaw Realizacja, a planu składników Zasoby. | P |
 
 ## 5.5 Wymagania niefunkcjonalne
