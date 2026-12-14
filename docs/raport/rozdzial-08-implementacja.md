@@ -122,3 +122,8 @@ projekcie Compose ze świeżą bazą i brokerem.
 i wolumeny. Obrazy zawierają zależności z plików blokad. Skrypt uruchamia
 migracje przed wystawieniem API, a po starcie sprawdza usługi i odbiorców
 zdarzeń. Dane demonstracyjne wczytuje się osobnym poleceniem.
+
+[Procedura wykonania kopii i odtworzenia](../instalacja.md#5-kopia-trzech-baz)
+obejmuje trzy bazy i wymaga krótkiego wstrzymania pracy. Skrypt sprawdza,
+czy w RabbitMQ i w bazach nie zostały oczekujące zdarzenia. Próbę odtworzenia
+wykonuje w nowym projekcie Compose, bez zapisu do baz źródłowych.

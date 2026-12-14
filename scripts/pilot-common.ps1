@@ -7,11 +7,16 @@ $pilotServices = @('orders', 'inventory', 'fulfillment')
 $pilotProject = 'cateringhub-pilot'
 $pilotPort = 8080
 
+function Get-PilotArguments {
+    @('compose', '--env-file', $pilotFile, '-f', $pilotCompose, '-p', $pilotProject)
+}
+
 function Invoke-PilotCompose {
     $previousPort = $env:PILOT_PORT
     try {
         $env:PILOT_PORT = "$pilotPort"
-        & docker compose --env-file $pilotFile -f $pilotCompose -p $pilotProject @args
+        $options = Get-PilotArguments
+        & docker @options @args
         if ($LASTEXITCODE -ne 0) { throw "Docker Compose zakończył polecenie $($args[0]) błędem." }
     } finally {
         $env:PILOT_PORT = $previousPort
@@ -54,4 +59,17 @@ function Wait-PilotConsumers {
         Start-Sleep -Seconds 2
     } while ([DateTime]::UtcNow -lt $deadline)
     throw 'Brakuje odbiorców zdarzeń. Sprawdź logi procesów worker.'
+}
+
+function Invoke-PilotSql([string]$Service, [string]$Sql) {
+    Invoke-PilotCompose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U "catering_$Service" -d $Service -Atc $Sql
+}
+
+function Get-PilotOutbox {
+    $tables = @{ orders = 'sales'; inventory = 'stock'; fulfillment = 'operations' }
+    foreach ($service in $pilotServices) {
+        $table = $tables[$service] + '_outboxevent'
+        $count = Invoke-PilotSql $service "SELECT count(*) FROM $table WHERE published_at IS NULL"
+        [PSCustomObject]@{ Service = $service; Pending = [int]$count }
+    }
 }

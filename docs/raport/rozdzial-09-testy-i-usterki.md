@@ -113,6 +113,21 @@ Po zatrzymaniu, uruchomieniu i ponownym wczytaniu danych demo pozostały
 cztery zamówienia, cztery rezerwacje i dwie dostawy z dotychczasowymi wynikami.
 To sprawdzenie techniczne wykonano bez udziału użytkownika końcowego.
 
+### Próba kopii i odtworzenia
+
+Przed wykonaniem [kopii](../instalacja.md#5-kopia-trzech-baz) sprawdzono,
+że wszystkie trzy usługi opublikowały swoje zdarzenia. Trzy kolejki robocze
+i trzy kolejki wiadomości odrzuconych były puste. Po wstrzymaniu zapisów
+wyeksportowano bazy, po czym skrypt wznowił pracę aplikacji.
+
+Kopię odtworzono w osobnym projekcie z nowymi wolumenami na tym samym
+komputerze. Liczby wierszy i skróty zawartości 15 tabel Zamówień, 17 tabel
+Zasobów i 12 tabel Realizacji zgadzały się przed uruchomieniem aplikacji
+i po nim. Menedżer w oddzielnych sesjach Chrome otrzymał z obu instalacji
+te same dane dla czterech zamówień, czterech rezerwacji, jedenastu składników,
+listy zakupów i dwóch dostaw. Skrypt odrzucił archiwum z błędną sumą kontrolną
+przed uruchomieniem kontenerów.
+
 ## 9.2 Rejestr usterek
 
 | ID | Okoliczności | Objaw i skutek |
@@ -135,3 +150,4 @@ To sprawdzenie techniczne wykonano bez udziału użytkownika końcowego.
 | U-16 | Oględziny kart kuchni i kierowcy w Chrome | Pojedyncza porcja miała etykietę „1 porcji”, a jednostronicowa lista wyświetlała dwa nieaktywne przyciski nawigacji. |
 | U-17 | Przegląd kodu podsumowania Zamówień po dodaniu anulowania | Liczniki „Zamówienia” i „Porcje” w panelu menedżera uwzględniały zamówienia anulowane. Na wybrany dzień pokazywały więcej porcji, niż kuchnia miała przygotować. |
 | U-18 | Porównanie koszyka z regułą serwera | Kalendarz pozwalał wybrać datę późniejszą niż dopuszczał serwer. Klient dowiadywał się o limicie po próbie wysłania formularza. |
+| U-19 | Pierwsza próba wykonania kopii na Windowsie | PowerShell odnalazł dwa pliki o nazwie Docker. Połączenie ścieżek w jedną uniemożliwiło uruchomienie eksportu. Usługi wznowiły pracę, ale kopia była niekompletna. |

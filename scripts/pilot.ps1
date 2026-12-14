@@ -1,6 +1,6 @@
 #Requires -Version 7.2
 param(
-    [ValidateSet('start', 'stop', 'status', 'logs', 'demo')]
+    [ValidateSet('start', 'stop', 'status', 'logs', 'demo', 'diagnostics')]
     [string]$Action = 'start',
     [ValidateRange(1024, 65535)]
     [int]$Port = 8080
@@ -30,5 +30,10 @@ switch ($Action) {
     }
     'stop' { Invoke-PilotCompose stop }
     'status' { Invoke-PilotCompose ps --all }
+    'diagnostics' {
+        Test-PilotApi
+        Get-PilotOutbox | Format-Table
+        Get-PilotQueues | Format-Table
+    }
     'logs' { Invoke-PilotCompose logs --tail 60 }
 }

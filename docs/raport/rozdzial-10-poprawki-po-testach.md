@@ -22,6 +22,7 @@ W tabeli powiązano usterki z konkretną zmianą i sposobem sprawdzenia.
 | U-16 | [Widoki Realizacji](../../frontend/src/fulfillment-pages.tsx) | Karta kuchni pokazuje nazwę dania i mnożnik ilości. Nawigacja pojawia się przy więcej niż jednej stronie. | Scenariusz od koszyka do wyniku sprawdza opis jednej porcji i szerokość karty kierowcy. |
 | U-17 | [sales/views.py](../../backend/services/orders/src/cateringhub_orders/sales/views.py) | Podsumowanie pomija zamówienia anulowane. Zamówienia doręczone, nieudane i oczekujące na składniki nadal są liczone, bo zostały przyjęte do realizacji. Lista zamówień pokazuje wszystkie statusy bez zmian. | Test API: klient składa dwa zamówienia i anuluje jedno. Lista menedżera zawiera oba, a podsumowanie bez filtra i z filtrem daty zwraca 1 zamówienie i 2 porcje. |
 | U-18 | API Zamówień i koszyk | Pole `latest_delivery_date` w odpowiedzi `delivery-window/` wyznacza górną granicę kalendarza. | Lokalnie przeszły test skonfigurowanego terminu w API i porównanie obu granic kalendarza z API w Playwright. |
+| U-19 | `scripts/pilot-data.ps1` | Do uruchomienia eksportu wybrano pierwszy program Docker znaleziony w ścieżce systemowej. | Potwierdzono poprawny nagłówek archiwum, a następnie odtworzono trzy bazy i porównano zawartość 44 tabel. |
 
 W etapie 23 klient korzysta z pola `can_cancel` zwracanego przez Zamówienia.
 Szczegóły przestały osobno odpytywać o godzinę graniczną. Test równoczesnego

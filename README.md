@@ -51,7 +51,8 @@ Przy uruchomionym Docker Desktop wykonaj w PowerShell 7.2 lub nowszym
 `pwsh -File scripts/pilot.ps1 start`. Aby wczytać dane demonstracyjne, wykonaj
 `pwsh -File scripts/pilot.ps1 demo`. Otwórz [SmakBox](http://127.0.0.1:8080).
 [Instrukcja instalacji](docs/instalacja.md) opisuje osobną konfigurację, kontrolę
-stanu i zatrzymanie bez utraty danych.
+stanu i zatrzymanie bez utraty danych. Opisuje także [diagnostykę](docs/instalacja.md#4-diagnostyka),
+[kopię trzech baz](docs/instalacja.md#5-kopia-trzech-baz) oraz [odtworzenie w osobnym projekcie](docs/instalacja.md#6-sprawdzenie-odtworzenia).
 
 ## Uruchomienie lokalne
 

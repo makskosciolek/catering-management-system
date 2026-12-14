@@ -81,3 +81,82 @@ Dockera. Pliki Swaggera i panelu administratora są dostępne także przy wyłą
 trybie debugowania. Adresy `/internal/` są zablokowane na serwerze WWW.
 Odświeżenie widoku, na przykład `/warehouse/purchase-plan`, otwiera tę samą
 stronę aplikacji.
+
+## 4. Diagnostyka
+
+Uruchom `pwsh -File scripts/pilot.ps1 diagnostics`. Skrypt sprawdza każdą
+usługę i jej bazę przez `health/`, odczytuje liczbę nieopublikowanych zdarzeń
+w bazach i pokazuje kolejki. Przy innym porcie przekaż również `-Port`.
+
+| Objaw | Co sprawdzić |
+|---|---|
+| Brak odpowiedzi API | W `status` sprawdź stan kontenera i PostgreSQL. W `logs` sprawdź migracje oraz połączenie z bazą. |
+| Zamówienie czeka na wynik | Sprawdź `Pending` w usłudze wysyłającej oraz pola `messages_ready` i `messages_unacknowledged` w kolejce odbiorcy. Liczby powinny maleć po obsłużeniu zdarzeń. |
+| Brak odbiorcy | Każda z trzech kolejek roboczych powinna mieć jednego konsumenta. Przy zerze sprawdź odpowiedni proces `worker` i połączenie z RabbitMQ. |
+| Wiadomości w `.dead` | Sprawdź przyczynę odrzucenia w logu odbiorcy i zgodność wersji kontraktu. Zachowaj wiadomości do wyjaśnienia. Kopia wymaga pustych kolejek. |
+
+Jeżeli po naprawie połączenia i opróżnieniu kolejek nadal brakuje zdarzenia,
+porównaj identyfikator zamówienia z logami nadawcy i odbiorcy. Gdy Zasoby
+mają rezerwację, a w Zamówieniach brakuje jej wyniku, można powtórzyć publikację
+zdarzeń tego zamówienia z Zasobów. Wskaż rzeczywisty UUID zamówienia.
+
+```powershell
+$orderId = Read-Host 'UUID zamówienia'
+docker compose --env-file .env.pilot -f compose.pilot.yaml run --rm --no-deps inventory-api manage publish_events --replay-order $orderId
+```
+
+Dla brakującego zdarzenia z Zamówień lub Realizacji wybierz odpowiednio
+`orders-api` albo `fulfillment-api`. Powtórzenie zachowuje identyfikatory
+zdarzeń. Sprawdź efekt na konkretnym zamówieniu oraz ponownie wykonaj diagnostykę.
+
+## 5. Kopia trzech baz
+
+Kopię wykonuj przy uruchomionym projekcie, po zakończeniu pracy użytkowników.
+Zaplanuj przerwę. Na czas kopiowania nie uruchamiaj ręcznie importu,
+migracji ani ponownej publikacji zdarzeń.
+
+```powershell
+pwsh -File scripts/backup.ps1
+```
+
+1. Skrypt sprawdza API i odbiorców, blokuje równoległą kopię, zatrzymuje
+   serwer WWW i API. Procesy zdarzeń kończą pracę z oczekującymi wiadomościami.
+2. Po opróżnieniu kolejek i tabel zdarzeń do publikacji zatrzymuje procesy
+   zdarzeń i ponawia kontrolę. W razie zaległości przerywa operację.
+3. `pg_dump` zapisuje `orders.dump`, `inventory.dump` i `fulfillment.dump`
+   w nowym katalogu pod `.artifacts/backups/` z czasem UTC w nazwie.
+   Plik `manifest.json` zawiera sumy SHA256 archiwów, liczby wierszy i skróty
+   zawartości tabel. Katalog bez tego pliku jest niekompletny.
+4. Skrypt wznawia pracę także po błędzie eksportu. Sprawdź końcowy komunikat
+   i wykonaj diagnostykę. Po przerwaniu zasilania użyj polecenia `start`.
+
+Skopiuj cały ukończony katalog na oddzielny, chroniony nośnik. Przechowuj
+oddzielnie `.env.pilot` i wersję kodu odpowiadającą kopii. Archiwa zawierają
+dane aplikacji, w tym konta i adresy. Nie są szyfrowane przez skrypt.
+Wolumen RabbitMQ nie wchodzi do kopii. Trwałe informacje o wysłanych
+i obsłużonych zdarzeniach zachowują bazy, a nowy broker startuje z pustymi
+kolejkami.
+
+## 6. Sprawdzenie odtworzenia
+
+Użyj zaufanej kopii i tej samej wersji obrazów oraz konfiguracji. Na komputerze
+bez obrazów zbuduj je zgodnie z punktami 2 i 3. Podaj ścieżkę wypisaną przez
+skrypt kopii. Domyślny port próby to 8081, można użyć `-Port 8091`.
+
+```powershell
+$directory = Read-Host 'Katalog zawierający manifest.json'
+pwsh -File scripts/restore.ps1 -BackupPath $directory
+```
+
+Skrypt sprawdza kompletność i sumy plików przed uruchomieniem kontenerów.
+Tworzy projekt o losowej nazwie `cateringhub-restore-…` z nowymi wolumenami.
+`pg_restore` wczytuje dane przed uruchomieniem API i procesów zdarzeń.
+Skrypt porównuje zawartość wszystkich tabel przed startem i po nim, sprawdza
+trzy API oraz kolejki. W razie błędu zatrzymuje projekt odtworzeniowy.
+Dane pierwotnej instalacji pozostają na miejscu.
+
+Otwórz [odtworzoną aplikację](http://127.0.0.1:8081) w oddzielnym profilu
+przeglądarki. Sprawdź znane zamówienie, jego rezerwację, stan magazynu
+i wynik dostawy. Zatrzymaj próbę poleceniem wypisanym przez skrypt.
+Zachowuje ono wolumeny. Aby ponownie uruchomić tę kopię, w podanym
+poleceniu zastąp `stop` przez `start --wait`. Nie używaj `demo` przy odtwarzaniu.
