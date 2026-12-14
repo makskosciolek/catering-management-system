@@ -19,3 +19,17 @@ Do uruchomienia usług z danymi potrzebne są osobne hasła.
 ```powershell
 docker run --rm --env-file .env.example -e DJANGO_DEBUG=false -e SERVICE=orders cateringhub-pilot-backend:local manage check
 ```
+
+## 2. Serwer WWW
+
+Obraz `docker build --target web -t cateringhub-pilot-web:local .` powstaje
+z plików React zbudowanych przez `npm ci` i `npm run build` oraz zasobów Django
+zebranych przez `collectstatic`. Konfigurację sprawdza polecenie
+`docker run --rm cateringhub-pilot-web:local nginx -t`.
+
+Nginx obsługuje aplikację na porcie 8080. Ścieżki `/api/orders/`,
+`/api/inventory/` i `/api/fulfillment/` prowadzą do odpowiednich usług w sieci
+Dockera. Pliki Swaggera i panelu administratora są dostępne także przy wyłączonym
+trybie debugowania. Adresy `/internal/` są zablokowane na serwerze WWW.
+Odświeżenie widoku, na przykład `/warehouse/purchase-plan`, otwiera tę samą
+stronę aplikacji.

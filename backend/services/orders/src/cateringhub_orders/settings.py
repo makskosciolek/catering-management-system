@@ -69,7 +69,7 @@ if ORDER_MAX_DAYS_AHEAD < 2:
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "/api/orders/static/"
-STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_ROOT = os.environ.get("STATIC_ROOT", BASE_DIR / "staticfiles")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 CSRF_TRUSTED_ORIGINS = os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
 CSRF_COOKIE_HTTPONLY = True

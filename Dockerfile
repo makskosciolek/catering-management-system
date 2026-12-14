@@ -18,3 +18,23 @@ COPY --chmod=755 infra/backend/start.sh /app/start.sh
 USER 10001:10001
 ENTRYPOINT ["/app/start.sh"]
 CMD ["api"]
+
+FROM backend AS static
+RUN --mount=type=bind,source=.env.example,target=/tmp/build.env \
+    set -ea; . /tmp/build.env; DJANGO_DEBUG=false; \
+    for SERVICE in orders inventory fulfillment; do \
+        STATIC_ROOT="/tmp/assets/api/$SERVICE/static" /app/start.sh manage collectstatic --noinput; \
+    done
+
+FROM node:24-alpine AS frontend
+WORKDIR /app
+COPY frontend/package.json frontend/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+COPY frontend/ .
+RUN npm run build
+
+FROM nginx:stable-alpine AS web
+COPY infra/nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY --from=frontend /app/dist/ /usr/share/nginx/html/
+COPY --from=static /tmp/assets/ /usr/share/nginx/html/
+EXPOSE 8080

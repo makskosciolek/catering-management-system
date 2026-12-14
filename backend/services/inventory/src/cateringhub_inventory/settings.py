@@ -29,6 +29,7 @@ DATABASES = {"default": postgres_database("inventory")}
 LANGUAGE_CODE = "pl"
 TIME_ZONE = "Europe/Warsaw"
 USE_TZ = True
+STATIC_ROOT = os.environ.get("STATIC_ROOT")
 STATIC_URL = "/api/inventory/static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 CSRF_TRUSTED_ORIGINS = os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
