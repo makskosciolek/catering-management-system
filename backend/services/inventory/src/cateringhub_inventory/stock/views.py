@@ -22,15 +22,18 @@ from .models import (
     Reservation,
     ReservationLine,
 )
+from .permissions import PurchasePlanPermission
 from .serializers import (
     IngredientLinesInput,
     IngredientSerializer,
+    PurchasePlanQuery,
+    PurchasePlanSerializer,
     ReceiptInput,
     ReceiptSerializer,
     RecipeSerializer,
     ReservationSerializer,
 )
-from .services import record_receipt, retry_reservation, save_recipe
+from .services import purchase_plan, record_receipt, retry_reservation, save_recipe
 
 CSRF_HEADER = OpenApiParameter(
     name="X-CSRFToken",
@@ -121,3 +124,21 @@ class ReservationViewSet(viewsets.ReadOnlyModelViewSet):
         except Reservation.DoesNotExist as exc:
             raise NotFound() from exc
         return Response(self.get_serializer(self.get_queryset().get(pk=reservation.pk)).data)
+
+
+@extend_schema(
+    parameters=[PurchasePlanQuery],
+    responses={
+        200: PurchasePlanSerializer,
+        400: OpenApiResponse(description="Brak daty lub błędna data."),
+        403: OpenApiResponse(description="Brak dostępu do listy zakupów."),
+    },
+)
+@api_view(["GET"])
+@permission_classes([PurchasePlanPermission])
+def purchase_plan_view(request):
+    """Ilości do kupienia z uwzględnieniem minimum i wolnego zapasu."""
+    query = PurchasePlanQuery(data=request.query_params)
+    query.is_valid(raise_exception=True)
+    plan = purchase_plan(query.validated_data["through"])
+    return Response(PurchasePlanSerializer(plan).data)

@@ -11,6 +11,7 @@ ma dostęp do odczytu.
 
 | Metoda i ścieżka pod `/api/inventory/v1/` | Działanie |
 |---|---|
+| `GET purchase-plan/?through=RRRR-MM-DD` | Wylicza zakupy dla menedżera i administratora. |
 | `GET health/` | Sprawdza połączenie z bazą. |
 | `GET ingredients/` | Zwraca składniki, stan fizyczny, stan dostępny i informację o zejściu poniżej progu. |
 | `POST ingredients/` | Dodaje składnik z jednostką `kg`, `l` lub `pcs` i opcjonalnym progiem minimalnym. |
@@ -83,7 +84,7 @@ Pełny opis pól i odpowiedzi jest w [specyfikacji OpenAPI](api/inventory.openap
 i [Swagger UI](http://localhost:5173/api/inventory/v1/docs/). Przy żądaniach
 `POST` i `PUT` przekaż ciasteczka z logowania i nagłówek `X-CSRFToken`.
 
-## 3. Projekt listy zakupów
+## 3. Lista zakupów
 
 Menedżer i administrator wybierają ostatni dzień dostawy. Zapytanie
 `GET /api/inventory/v1/purchase-plan/?through=2026-11-17` obejmuje również

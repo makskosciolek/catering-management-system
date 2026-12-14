@@ -66,6 +66,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/Ingredient'
           description: ''
+  /api/inventory/v1/purchase-plan/:
+    get:
+      operationId: purchase_plan_retrieve
+      description: Ilości do kupienia z uwzględnieniem minimum i wolnego zapasu.
+      parameters:
+      - in: query
+        name: through
+        schema:
+          type: string
+          format: date
+        description: Ostatni dzień dostawy włącznie.
+        required: true
+      tags:
+      - purchase-plan
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchasePlan'
+          description: ''
+        '400':
+          description: Brak daty lub błędna data.
+        '403':
+          description: Brak dostępu do listy zakupów.
   /api/inventory/v1/receipts/:
     get:
       operationId: receipts_list
@@ -367,6 +394,59 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Reservation'
+    PurchaseLine:
+      type: object
+      properties:
+        ingredient_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        unit:
+          $ref: '#/components/schemas/UnitEnum'
+        needed:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,25}(?:\.\d{0,3})?$
+        available:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        minimum:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        to_buy:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,25}(?:\.\d{0,3})?$
+      required:
+      - available
+      - ingredient_id
+      - minimum
+      - name
+      - needed
+      - to_buy
+      - unit
+    PurchasePlan:
+      type: object
+      properties:
+        through:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseLine'
+        missing_recipes:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - lines
+      - missing_recipes
+      - through
     QuantityLine:
       type: object
       properties:

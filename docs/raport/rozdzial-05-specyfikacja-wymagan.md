@@ -141,7 +141,7 @@ przeglądają wykaz sprzętu i akcesoriów używanych w kuchni oraz przy dostawa
 |---|---|---|---|
 | FR-25 | Statystyki sprzedaży | Zamówienia udostępniają menedżerowi liczbę zamówień i porcji, łączną wartość zamówień według zapisanych cen i popularność dań w wybranym okresie. | Z dla dziennej liczby zamówień i porcji (FR-13). Pozostałe wskaźniki są planowane. |
 | FR-26 | Prognoza liczby zamówień | Zasoby prognozują liczbę zamówień i porcji na kolejne dni na podstawie historii zdarzeń, z uwzględnieniem dnia tygodnia. Prognoza jest wejściem do FR-19. | P |
-| FR-27 | Współczynniki zasobów | Menedżer i administrator odczytują [listę zakupów](../inventory.md#3-projekt-listy-zakupów) z uwzględnieniem wolnego zapasu i minimum. Docelowo obliczenia obejmą także prognozowany popyt. Wyliczanie minimalnej i optymalnej obsady kuchni oraz kierowców należy do wizji pełnego produktu. | P w zakresie składników |
+| FR-27 | Współczynniki zasobów | Menedżer i administrator odczytują [listę zakupów](../inventory.md#3-lista-zakupów) z uwzględnieniem wolnego zapasu i minimum. Docelowo obliczenia obejmą także prognozowany popyt. Wyliczanie minimalnej i optymalnej obsady kuchni oraz kierowców należy do wizji pełnego produktu. | P w zakresie składników |
 | FR-28 | Raporty | Menedżer może pobrać raport dzienny i okresowy. Źródłem statystyk sprzedaży są Zamówienia, wskaźników dostaw Realizacja, a planu składników Zasoby. | P |
 
 ## 5.5 Wymagania niefunkcjonalne

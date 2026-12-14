@@ -100,3 +100,23 @@ class ReservationSerializer(serializers.ModelSerializer):
             "missing_recipes",
         )
         read_only_fields = fields
+
+
+class PurchasePlanQuery(serializers.Serializer):
+    through = serializers.DateField(help_text="Ostatni dzień dostawy włącznie.")
+
+
+class PurchaseLineSerializer(serializers.Serializer):
+    ingredient_id = serializers.UUIDField()
+    name = serializers.CharField()
+    unit = serializers.ChoiceField(choices=Ingredient.Unit.choices)
+    needed = serializers.DecimalField(max_digits=28, decimal_places=3)
+    available = serializers.DecimalField(**QUANTITY_PRECISION)
+    minimum = serializers.DecimalField(**QUANTITY_PRECISION)
+    to_buy = serializers.DecimalField(max_digits=28, decimal_places=3)
+
+
+class PurchasePlanSerializer(serializers.Serializer):
+    through = serializers.DateField()
+    lines = PurchaseLineSerializer(many=True)
+    missing_recipes = serializers.ListField(child=serializers.UUIDField())

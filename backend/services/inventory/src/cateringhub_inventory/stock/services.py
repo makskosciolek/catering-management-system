@@ -1,9 +1,9 @@
-from collections import defaultdict
+from collections import Counter, defaultdict
 from decimal import Decimal
 from uuid import UUID
 
 from cateringhub_core.messaging import STOCK_RESERVED, STOCK_SHORTAGE, InvalidEvent
-from django.db import transaction
+from django.db import connection, transaction
 from rest_framework.exceptions import APIException, ValidationError
 
 from .models import (
@@ -68,25 +68,68 @@ def save_recipe(meal_id, lines):
     return recipe
 
 
-def allocate(reservation):
-    # The caller owns the reservation row; recipe locks prevent a concurrent rewrite.
-    recipes = {
+def ingredient_demand(items, *, lock=False):
+    portions = Counter()
+    for item in items:
+        portions[item["meal_id"]] += item["quantity"]
+
+    recipes = Recipe.objects.filter(meal_id__in=portions).order_by("meal_id")
+    if lock:
+        recipes = recipes.select_for_update()
+    by_meal = {
         str(recipe.meal_id): list(recipe.lines.all())
-        for recipe in Recipe.objects.select_for_update()
-        .filter(meal_id__in=[item["meal_id"] for item in reservation.requested_items])
-        .order_by("meal_id")
-        .prefetch_related("lines")
+        for recipe in recipes.prefetch_related("lines")
     }
     demand = defaultdict(Decimal)
     missing_recipes = []
-    for item in reservation.requested_items:
-        lines = recipes.get(item["meal_id"])
+    for meal_id, quantity in portions.items():
+        lines = by_meal.get(meal_id)
         if not lines:
-            missing_recipes.append(item["meal_id"])
+            missing_recipes.append(meal_id)
             continue
         for line in lines:
-            demand[line.ingredient_id] += line.quantity * item["quantity"]
+            demand[line.ingredient_id] += line.quantity * quantity
+    return demand, missing_recipes
 
+
+def purchase_plan(through):
+    # A concurrent retry must not count an order both as unmet and as reserved.
+    outermost = not connection.in_atomic_block
+    with transaction.atomic():
+        if outermost:
+            with connection.cursor() as cursor:
+                cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+        requests = (
+            Reservation.objects.filter(
+                status=Reservation.Status.SHORTAGE, delivery_date__lte=through
+            )
+            .order_by()
+            .values_list("requested_items", flat=True)
+            .iterator()
+        )
+        demand, missing = ingredient_demand(item for items in requests for item in items)
+        lines = []
+        for ingredient in Ingredient.objects.all():
+            needed = demand[ingredient.pk]
+            to_buy = needed + ingredient.minimum - ingredient.available
+            if to_buy > 0:
+                lines.append(
+                    {
+                        "ingredient_id": ingredient.pk,
+                        "name": ingredient.name,
+                        "unit": ingredient.unit,
+                        "needed": needed,
+                        "available": ingredient.available,
+                        "minimum": ingredient.minimum,
+                        "to_buy": to_buy,
+                    }
+                )
+        return {"through": through, "lines": lines, "missing_recipes": sorted(missing)}
+
+
+def allocate(reservation):
+    # The caller owns the reservation row; recipe locks prevent a concurrent rewrite.
+    demand, missing_recipes = ingredient_demand(reservation.requested_items, lock=True)
     ingredients = lock_ingredients(demand)
     shortages = [
         {

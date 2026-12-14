@@ -36,6 +36,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/inventory/v1/purchase-plan/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Ilości do kupienia z uwzględnieniem minimum i wolnego zapasu. */
+        get: operations["purchase_plan_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/inventory/v1/receipts/": {
         parameters: {
             query?: never;
@@ -174,6 +191,26 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Reservation"][];
+        };
+        PurchaseLine: {
+            /** Format: uuid */
+            ingredient_id: string;
+            name: string;
+            unit: components["schemas"]["UnitEnum"];
+            /** Format: decimal */
+            needed: string;
+            /** Format: decimal */
+            available: string;
+            /** Format: decimal */
+            minimum: string;
+            /** Format: decimal */
+            to_buy: string;
+        };
+        PurchasePlan: {
+            /** Format: date */
+            through: string;
+            lines: components["schemas"]["PurchaseLine"][];
+            missing_recipes: string[];
         };
         QuantityLine: {
             /** Format: uuid */
@@ -317,6 +354,42 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Ingredient"];
                 };
+            };
+        };
+    };
+    purchase_plan_retrieve: {
+        parameters: {
+            query: {
+                /** @description Ostatni dzień dostawy włącznie. */
+                through: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchasePlan"];
+                };
+            };
+            /** @description Brak daty lub błędna data. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Brak dostępu do listy zakupów. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

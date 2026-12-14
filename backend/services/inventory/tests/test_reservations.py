@@ -205,3 +205,29 @@ def test_cancellation_arriving_before_submission_does_not_reserve_stock():
     assert rice.available == Decimal("1")
     assert Reservation.objects.get(pk=submission.order_id).status == Reservation.Status.CANCELLED
     assert not OutboxEvent.objects.exists()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_manager_can_read_purchase_plan_with_safety_stock():
+    rice = ingredient("Ryż", "3")
+    rice.minimum = Decimal("1")
+    rice.save()
+    apply_order_submitted(submitted((recipe((rice, "0.5")), 10)))
+    manager, _ = authenticated_client("manager")
+    result = manager.get(f"{BASE}/purchase-plan/", {"through": "2026-11-17"})
+    assert result.status_code == 200
+    assert result.json() == {
+        "through": "2026-11-17",
+        "lines": [
+            {
+                "ingredient_id": str(rice.pk),
+                "name": "Ryż",
+                "unit": "kg",
+                "needed": "5.000",
+                "available": "3.000",
+                "minimum": "1.000",
+                "to_buy": "3.000",
+            }
+        ],
+        "missing_recipes": [],
+    }
