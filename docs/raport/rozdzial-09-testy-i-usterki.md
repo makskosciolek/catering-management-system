@@ -74,6 +74,14 @@ składników, uzupełnienie i ponowienie rezerwacji.
 Do osobnych prób pozostają obciążenie, odtwarzanie bazy oraz skalowanie
 systemowe interfejsu. Wyniki funkcjonalne dotyczą lokalnego środowiska testowego.
 
+### Przebieg po poprawce U-17, 3 grudnia 2026
+
+Po poprawce podsumowania zamówień GitHub Actions sprawdził zmianę najpierw na
+osobnej gałęzi, a potem na gałęzi głównej. W obu przebiegach przeszły
+34 testy Zamówień, 21 Zasobów, 11 Realizacji i 17 scenariuszy Playwright.
+Nowy test API składa dwa zamówienia, anuluje jedno i sprawdza podsumowanie
+menedżera bez filtra oraz z filtrem daty dostawy.
+
 ## 9.2 Rejestr usterek
 
 | ID | Okoliczności | Objaw i skutek |
@@ -94,3 +102,4 @@ systemowe interfejsu. Wyniki funkcjonalne dotyczą lokalnego środowiska testowe
 | U-14 | Oględziny formularza przyjęcia w Chrome przy szerokości 390 px | Pola składnika i ilości dzieliły jeden wiersz. Pole wyboru przycinało nazwę dłuższego składnika. |
 | U-15 | Sprawdzenie schematu dostaw po wygenerowaniu OpenAPI | Odczyt przydzielonej dostawy zwracał pusty wynik przed doręczeniem, a typ odczytu dopuszczał wyłącznie wyniki końcowe. |
 | U-16 | Oględziny kart kuchni i kierowcy w Chrome | Pojedyncza porcja miała etykietę „1 porcji”, a jednostronicowa lista wyświetlała dwa nieaktywne przyciski nawigacji. |
+| U-17 | Przegląd kodu podsumowania Zamówień po dodaniu anulowania | Liczniki „Zamówienia” i „Porcje” w panelu menedżera uwzględniały zamówienia anulowane. Na wybrany dzień pokazywały więcej porcji, niż kuchnia miała przygotować. |
