@@ -7,7 +7,7 @@ from django.db import IntegrityError, transaction
 from rest_framework.exceptions import APIException, NotFound, ValidationError
 
 from .models import Meal, Order, OrderItem, OutboxEvent
-from .rules import earliest_delivery_date
+from .rules import earliest_delivery_date, latest_delivery_date
 
 
 class OrderConflict(APIException):
@@ -55,6 +55,14 @@ def create_order(*, customer, items, id=None, **delivery):
                 "delivery_date": f"Najwcześniejszy możliwy termin dostawy to {earliest:%d.%m.%Y}. "
                 "Zamówienia na następny dzień przyjmujemy "
                 f"do godziny {settings.ORDER_CUTOFF_HOUR}:00."
+            }
+        )
+    latest = latest_delivery_date()
+    if delivery["delivery_date"] > latest:
+        raise ValidationError(
+            {
+                "delivery_date": f"Najpóźniejszy możliwy termin dostawy to {latest:%d.%m.%Y}. "
+                f"Zamówienia przyjmujemy najwyżej {settings.ORDER_MAX_DAYS_AHEAD} dni do przodu."
             }
         )
     meals = {

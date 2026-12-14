@@ -17,7 +17,7 @@ from cateringhub_core.messaging import (
 )
 from cateringhub_orders.sales.events import apply_stock_result
 from cateringhub_orders.sales.models import Meal, Order, OutboxEvent, ProcessedEvent
-from cateringhub_orders.sales.rules import earliest_delivery_date
+from cateringhub_orders.sales.rules import earliest_delivery_date, latest_delivery_date
 from cateringhub_orders.sales.services import create_order
 from conftest import BASE, PASSWORD, csrf, login
 from django.contrib.auth import get_user_model
@@ -194,6 +194,20 @@ def test_next_day_order_rejected_after_cutoff(api, customer, meal, settings):
     assert "delivery_date" in response.json()
     assert not Order.objects.exists()
     data["delivery_date"] = (timezone.localdate() + timedelta(days=2)).isoformat()
+    assert submit(api, data).status_code == 201
+
+
+def test_order_too_far_ahead_is_rejected(api, customer, meal, settings):
+    settings.ORDER_MAX_DAYS_AHEAD = 10
+    login(api, customer)
+    data = order_data(meal)
+    data["delivery_date"] = (latest_delivery_date() + timedelta(days=1)).isoformat()
+    response = submit(api, data)
+    assert response.status_code == 400
+    assert "delivery_date" in response.json()
+    assert not Order.objects.exists()
+    assert not OutboxEvent.objects.exists()
+    data["delivery_date"] = latest_delivery_date().isoformat()
     assert submit(api, data).status_code == 201
 
 

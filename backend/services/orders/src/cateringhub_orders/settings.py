@@ -63,6 +63,9 @@ TIME_ZONE = "Europe/Warsaw"
 ORDER_CUTOFF_HOUR = int(os.environ.get("ORDER_CUTOFF_HOUR", "18"))
 if not 0 <= ORDER_CUTOFF_HOUR <= 23:
     raise ValueError("ORDER_CUTOFF_HOUR musi mieścić się w przedziale 0–23.")
+ORDER_MAX_DAYS_AHEAD = int(os.environ.get("ORDER_MAX_DAYS_AHEAD", "30"))
+if ORDER_MAX_DAYS_AHEAD < 2:
+    raise ValueError("ORDER_MAX_DAYS_AHEAD musi wynosić co najmniej 2 dni.")
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "/api/orders/static/"
