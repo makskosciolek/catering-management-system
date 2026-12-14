@@ -14,6 +14,8 @@ const { read, write } = serviceApi('/api/inventory/v1')
 const inventoryKey = ['private', 'inventory'] as const
 export const inventoryRefreshInterval = 5000
 export const inventoryKeys = {
+  purchasePlan: (userId: string, through: string) =>
+    [...inventoryKey, userId, 'purchase-plan', through] as const,
   ingredients: (userId: string) => [...inventoryKey, userId, 'ingredients'] as const,
   receipts: (userId: string) => [...inventoryKey, userId, 'receipts'] as const,
   reservations: (userId: string) => [...inventoryKey, userId, 'reservations'] as const,
@@ -21,6 +23,8 @@ export const inventoryKeys = {
 }
 
 export const inventoryApi = {
+  purchasePlan: (through: string) =>
+    read<Schema['PurchasePlan']>('/purchase-plan/?through=' + encodeURIComponent(through)),
   ingredients: () => read<Ingredient[]>('/ingredients/'),
   createIngredient: (data: Pick<Ingredient, 'name' | 'unit' | 'minimum'>) =>
     write<Ingredient>('/ingredients/', data),

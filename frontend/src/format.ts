@@ -14,3 +14,6 @@ export const dateLabel = (value: string) =>
 export const orderCode = (id: string) => 'CH-' + id.slice(0, 8).toUpperCase()
 export const stockQuantity = (quantity: string, unit: Unit) =>
   stockFormat.format(Number(quantity)) + '\u00a0' + unitLabel[unit]
+
+export const today = () =>
+  new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date())

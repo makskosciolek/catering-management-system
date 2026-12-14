@@ -17,6 +17,7 @@ import {
   canViewOrders,
   canViewWarehouse,
   homeFor,
+  isManagement,
   sessionKey,
   useSession,
 } from './session'
@@ -25,6 +26,7 @@ import { AuthPage, ProfilePage } from './auth-pages'
 import { MenuPage, type Basket } from './menu-page'
 import { OrderDetailPage, OrdersPage } from './orders-pages'
 import { WarehouseReceipts, WarehouseRecipes } from './warehouse-forms'
+import { WarehousePurchasePlan } from './warehouse-purchase-plan'
 import { WarehouseLayout, WarehouseOverview } from './warehouse-overview'
 import { ErrorBox, Icon, Loading } from './ui'
 import styles from './app.module.css'
@@ -266,6 +268,14 @@ export function App() {
           <Route index element={<WarehouseOverview />} />
           <Route path="receipts" element={<WarehouseReceipts />} />
           <Route path="recipes" element={<WarehouseRecipes />} />
+          <Route
+            path="purchase-plan"
+            element={
+              <Protected allows={isManagement}>
+                <WarehousePurchasePlan />
+              </Protected>
+            }
+          />
         </Route>
         <Route
           path="/profile"

@@ -8,7 +8,7 @@ import {
   type ProductionAction,
   type ProductionOrder,
 } from './api/fulfillment-client'
-import { dateLabel, orderCode } from './format'
+import { dateLabel, orderCode, today } from './format'
 import { isManagement, useSession } from './session'
 import { ErrorBox, Loading, PageControls, StatusBadge, StatusPill } from './ui'
 import styles from './app.module.css'
@@ -16,8 +16,6 @@ import board from './fulfillment.module.css'
 
 const refresh = 4000
 const privateKey = ['private', 'fulfillment'] as const
-const today = () =>
-  new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date())
 
 function useWorkday() {
   const user = useSession(refresh).data

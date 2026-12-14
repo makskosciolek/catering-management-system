@@ -86,7 +86,9 @@ i [Swagger UI](http://localhost:5173/api/inventory/v1/docs/). Przy żądaniach
 
 ## 3. Lista zakupów
 
-Menedżer i administrator wybierają ostatni dzień dostawy. Zapytanie
+Menedżer i administrator otwierają **Magazyn** i wybierają **Lista zakupów**.
+Domyślnie widzą dostawy do jutra według czasu w Warszawie. Zmiana daty
+przelicza listę, a otwarta karta odświeża dane co pięć sekund. Zapytanie
 `GET /api/inventory/v1/purchase-plan/?through=2026-11-17` obejmuje również
 wcześniejsze niezrealizowane zamówienia. Brak lub błąd daty oznacza odpowiedź
 400. Odczyt nie zmienia rezerwacji i nie wysyła zamówienia do dostawcy.

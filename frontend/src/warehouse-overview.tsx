@@ -60,6 +60,7 @@ export function WarehouseLayout() {
         </NavLink>
         <NavLink to="/warehouse/receipts">Przyjęcia</NavLink>
         <NavLink to="/warehouse/recipes">Receptury</NavLink>
+        {isManagement(user) && <NavLink to="/warehouse/purchase-plan">Lista zakupów</NavLink>}
       </nav>
       <Outlet key={user.id} context={user} />
     </section>
