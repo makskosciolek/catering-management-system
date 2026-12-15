@@ -28,7 +28,7 @@ aktualizacje i realizację projektu. Obronę przewidziano do 25.01.2027.
 11. [Błędy wykryte po wdrożeniu](rozdzial-11-bledy-po-wdrozeniu.md)
 12. [Edycje kodu na podstawie wyników wdrożenia i utrzymania](rozdzial-12-poprawki-po-wdrozeniu.md)
 13. [Oprogramowanie](rozdzial-13-oprogramowanie.md)
-14. Dokumentacja użytkownika
+14. [Dokumentacja użytkownika](rozdzial-14-dokumentacja-uzytkownika.md)
 15. Aktualizacje oprogramowania i poprawki bezpieczeństwa
 16. Planowanie i kontrola projektu
 17. Wnioski
