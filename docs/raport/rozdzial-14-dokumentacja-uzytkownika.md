@@ -127,6 +127,8 @@ Tych kroków nie można cofnąć w panelu.
 
 ## 14.5 Kierowca
 
+![Dostawy kierowcy na telefonie](../ekrany/05-dostawy-kierowcy.png)
+
 Zakładka **Dostawy** pokazuje wyłącznie dostawy przydzielone zalogowanemu
 kierowcy w wybranym dniu. Ekran można obsługiwać na telefonie, jeżeli firma
 udostępniła aplikację w sieci.
