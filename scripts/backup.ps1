@@ -1,7 +1,7 @@
 #Requires -Version 7.2
-param([ValidateRange(1024, 65535)][int]$Port = 8080)
-. (Join-Path $PSScriptRoot 'pilot-data.ps1')
-$pilotPort = $Port
+param([switch]$Trial, [ValidateRange(1024, 65535)][int]$Port)
+. (Join-Path $PSScriptRoot 'pilot-data.ps1') -Trial:$Trial
+if ($Port) { $pilotPort = $Port }
 Assert-PilotConfiguration
 Test-PilotApi
 Wait-PilotConsumers
@@ -23,6 +23,7 @@ function Wait-ForEmptyQueues([switch]$Stopped) {
 }
 
 $root = Join-Path $pilotRoot '.artifacts/backups'
+if ($Trial) { $root = Join-Path $pilotRoot '.artifacts/trial/backups' }
 $null = New-Item -ItemType Directory -Force -Path $root
 $lock = [IO.File]::Open((Join-Path $root 'backup.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
 try {

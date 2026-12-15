@@ -71,8 +71,8 @@ odnośnik telefoniczny i oba przyciski wyniku przy 375 px. Otwarta dostawa mieś
 się na ekranie telefonu bez przewijania w poziomie. Scenariusz magazynu objął brak
 składników, uzupełnienie i ponowienie rezerwacji.
 
-Do osobnych prób pozostają obciążenie, odtwarzanie bazy oraz skalowanie
-systemowe interfejsu. Wyniki funkcjonalne dotyczą lokalnego środowiska testowego.
+W tym przebiegu nie mierzono obciążenia, nie odtwarzano bazy ani nie zmieniano
+skalowania systemowego interfejsu. Wyniki funkcjonalne dotyczą lokalnego środowiska testowego.
 
 ### Przebieg po poprawce U-17, 3 grudnia 2026
 
@@ -111,7 +111,7 @@ również otwarcie widoku zakupów po odświeżeniu, pliki panelu Django i Swagg
 oraz odpowiedź 404 na próbę wejścia z przeglądarki do `/internal/`.
 Po zatrzymaniu, uruchomieniu i ponownym wczytaniu danych demo pozostały
 cztery zamówienia, cztery rezerwacje i dwie dostawy z dotychczasowymi wynikami.
-To sprawdzenie techniczne wykonano bez udziału użytkownika końcowego.
+Wyniki kolejnej instalacji i czas startu opisuje [protokół techniczny](../proby/instalacja.md).
 
 ### Próba kopii i odtworzenia
 

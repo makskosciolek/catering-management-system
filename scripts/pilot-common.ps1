@@ -1,4 +1,5 @@
 #Requires -Version 7.2
+param([switch]$Trial)
 $ErrorActionPreference = 'Stop'
 $pilotRoot = Split-Path $PSScriptRoot -Parent
 $pilotFile = Join-Path $pilotRoot '.env.pilot'
@@ -6,6 +7,11 @@ $pilotCompose = Join-Path $pilotRoot 'compose.pilot.yaml'
 $pilotServices = @('orders', 'inventory', 'fulfillment')
 $pilotProject = 'cateringhub-pilot'
 $pilotPort = 8080
+if ($Trial) {
+    $pilotFile = Join-Path $pilotRoot '.env.trial'
+    $pilotProject = 'cateringhub-trial'
+    $pilotPort = 8082
+}
 
 function Get-PilotArguments {
     @('compose', '--env-file', $pilotFile, '-f', $pilotCompose, '-p', $pilotProject)
@@ -25,10 +31,10 @@ function Invoke-PilotCompose {
 
 function Assert-PilotConfiguration {
     if (-not (Test-Path -LiteralPath $pilotFile -PathType Leaf)) {
-        throw 'Brak .env.pilot. Przywróć konfigurację zgodną z wolumenami.'
+        throw "Brak pliku $pilotFile. Przywróć konfigurację zgodną z wolumenami."
     }
     if (Select-String -LiteralPath $pilotFile -Pattern 'replace-with-' -Quiet) {
-        throw 'W pliku .env.pilot zostały przykładowe wartości.'
+        throw "W pliku $pilotFile zostały przykładowe wartości."
     }
     Invoke-PilotCompose config --quiet
 }

@@ -1,5 +1,6 @@
 #Requires -Version 7.2
-. (Join-Path $PSScriptRoot 'pilot-common.ps1')
+param([switch]$Trial)
+. (Join-Path $PSScriptRoot 'pilot-common.ps1') -Trial:$Trial
 
 function Get-DatabaseFingerprint([string]$Service) {
     $tables = Invoke-PilotSql $Service "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename"

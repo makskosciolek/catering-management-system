@@ -48,6 +48,15 @@ sprawdź `status` i `logs`. Przy błędzie uwierzytelnienia bazy lub brokera
 sprawdź zgodność `.env.pilot` z wolumenami. Zmiana hasła w pliku nie zmienia
 go w uruchomionej bazie.
 
+### 1.1 Oddzielna instalacja do prób
+
+Dodaj `-Trial` do poleceń `pilot.ps1`, `backup.ps1` i `restore.ps1`, aby
+korzystać z projektu `cateringhub-trial` z własnymi obrazami, wolumenami
+i plikiem `.env.trial`. Domyślny adres próby to `http://127.0.0.1:8082`.
+Kopie powstają w `.artifacts/trial/backups`. Odtworzenie nadal używa nowego
+projektu i domyślnie portu 8081. Nie mieszaj konfiguracji tych instalacji.
+[Protokół i sposób pomiaru](proby/instalacja.md) zawierają pełny zestaw poleceń.
+
 ## 2. Obraz usług Django
 
 Z katalogu repozytorium zbuduj obraz poleceniem

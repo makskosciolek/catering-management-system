@@ -1,9 +1,10 @@
 #Requires -Version 7.2
 param(
     [Parameter(Mandatory)][string]$BackupPath,
+    [switch]$Trial,
     [ValidateRange(1024, 65535)][int]$Port = 8081
 )
-. (Join-Path $PSScriptRoot 'pilot-data.ps1')
+. (Join-Path $PSScriptRoot 'pilot-data.ps1') -Trial:$Trial
 $pilotProject = 'cateringhub-restore-' + [Guid]::NewGuid().ToString('N').Substring(0, 12)
 $pilotPort = $Port
 $directory = (Resolve-Path -LiteralPath $BackupPath).Path
@@ -36,7 +37,7 @@ function Assert-RestoredData {
 }
 
 Write-Output "Projekt odtworzeniowy $pilotProject"
-Write-Output "Zatrzymanie poleceniem docker compose --env-file .env.pilot -f compose.pilot.yaml -p $pilotProject stop"
+Write-Output "Zatrzymanie poleceniem docker compose --env-file $(Split-Path $pilotFile -Leaf) -f compose.pilot.yaml -p $pilotProject stop"
 try {
     Invoke-PilotCompose up -d --wait --wait-timeout 180 postgres rabbitmq
     foreach ($service in $pilotServices) {

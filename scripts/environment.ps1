@@ -1,7 +1,7 @@
 function New-LocalEnvironmentFile {
-    param([Parameter(Mandatory)][string]$Path)
+    param([Parameter(Mandatory)][string]$Path, [string]$Template = "$Path.example")
     if (Test-Path -LiteralPath $Path) { return }
-    $content = Get-Content -LiteralPath "$Path.example" -Raw
+    $content = Get-Content -LiteralPath $Template -Raw
     $content = [regex]::Replace($content, 'replace-with-(?:a|another)-random-(?:secret|password)', {
         [Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
     })
