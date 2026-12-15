@@ -1,4 +1,5 @@
 import logging
+import signal
 import time
 from uuid import UUID
 
@@ -27,7 +28,22 @@ class EventWorkerCommand(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        while True:
+        self.stopping = False
+        if not options["consume"]:
+            return self.run_worker(options)
+
+        previous = signal.signal(signal.SIGTERM, self.request_stop)
+        try:
+            self.run_worker(options)
+        finally:
+            signal.signal(signal.SIGTERM, previous)
+
+    def request_stop(self, signum, frame):
+        # Finish the current publish or delivery before closing the connection.
+        self.stopping = True
+
+    def run_worker(self, options):
+        while not self.stopping:
             try:
                 with connect() as connection:
                     channel = setup_channel(connection)
@@ -40,12 +56,12 @@ class EventWorkerCommand(BaseCommand):
                     if options["consume"]:
                         channel.basic_qos(prefetch_count=1)
                         channel.basic_consume(self.queue, self.receive)
-                    while True:
+                    while not self.stopping:
                         close_old_connections()
                         sent = publish_one(
                             channel, self.outbox_model, defer_unroutable=not options["once"]
                         )
-                        if options["once"] and not sent:
+                        if self.stopping or (options["once"] and not sent):
                             return
                         connection.process_data_events(time_limit=0 if sent else 1)
             except (pika.exceptions.AMQPError, OperationalError) as exc:
@@ -53,6 +69,8 @@ class EventWorkerCommand(BaseCommand):
                     raise CommandError(
                         f"Publikacja nie powiodła się: {type(exc).__name__}"
                     ) from exc
+                if self.stopping:
+                    return
                 logger.warning("worker retry queue=%s reason=%s", self.queue, type(exc).__name__)
                 time.sleep(2)
 

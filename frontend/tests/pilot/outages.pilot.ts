@@ -15,6 +15,7 @@ async function stopped(service: string, probe: () => Promise<void>) {
     const exit = compose('ps', '-a', '--format', '{{.ExitCode}}', service)
     console.log(service, 'exit', exit, 'ms', Date.now() - start)
     await probe()
+    expect(exit, 'Kod zakończenia ' + service).toBe('0')
   } finally {
     compose('start', '--wait', '--wait-timeout', '60', service)
   }

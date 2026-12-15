@@ -27,3 +27,6 @@ try {
 $after = @(Get-TrialData)
 if (Compare-Object $before $after -CaseSensitive) { throw 'Dane zmieniły się podczas restartu.' }
 Write-Output "Zgodność $($after.Count) tabel po restarcie."
+if ($states.Count -ne $running.Count -or ($states -notmatch ' exit=0 oom=false$')) {
+    throw 'Co najmniej jedna usługa nie potwierdziła poprawnego zatrzymania.'
+}

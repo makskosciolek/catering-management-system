@@ -43,10 +43,15 @@ pwsh -File scripts/pilot.ps1 stop
 pwsh -File scripts/pilot.ps1 start
 ```
 
-`stop` zachowuje dane. Kolejny start nie wymaga `demo`. Gdy API nie odpowiada,
-sprawdź `status` i `logs`. Przy błędzie uwierzytelnienia bazy lub brokera
-sprawdź zgodność `.env.pilot` z wolumenami. Zmiana hasła w pliku nie zmienia
-go w uruchomionej bazie.
+`stop` zachowuje dane. Procesy obsługi zdarzeń po sygnale SIGTERM kończą
+bieżącą operację i zamykają połączenie z RabbitMQ. Przed kolejnym startem
+możesz sprawdzić w `status`, czy każdy proces `worker` zakończył się kodem 0.
+Jeżeli pojawił się kod 137, sprawdź logi oraz przyczynę wymuszonego zamknięcia
+w Dockerze. Po uruchomieniu wykonaj `diagnostics` i sprawdź kolejki.
+
+Kolejny start nie wymaga `demo`. Gdy API nie odpowiada, sprawdź `status` i `logs`.
+Przy błędzie uwierzytelnienia bazy lub brokera sprawdź zgodność `.env.pilot`
+z wolumenami. Zmiana hasła w pliku nie zmienia go w uruchomionej bazie.
 
 ### 1.1 Oddzielna instalacja do prób
 
