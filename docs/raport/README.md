@@ -25,7 +25,7 @@ aktualizacje i realizację projektu. Obronę przewidziano do 25.01.2027.
 8. [Wyniki fazy rozwoju](rozdzial-08-implementacja.md)
 9. [Błędy i usterki wykryte w fazie testowania](rozdzial-09-testy-i-usterki.md)
 10. [Edycje kodu na podstawie wyników testowania](rozdzial-10-poprawki-po-testach.md)
-11. Błędy wykryte po wdrożeniu
+11. [Błędy wykryte po wdrożeniu](rozdzial-11-bledy-po-wdrozeniu.md)
 12. Edycje kodu na podstawie wyników wdrożenia i utrzymania
 13. [Oprogramowanie](rozdzial-13-oprogramowanie.md)
 14. Dokumentacja użytkownika
