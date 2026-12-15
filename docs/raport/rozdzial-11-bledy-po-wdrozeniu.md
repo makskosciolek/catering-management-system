@@ -64,3 +64,6 @@ poszczególnych serii, zużycie zasobów oraz sposób powtórzenia prób.
 | Powtarzalność | Osobne zatrzymanie odbiorcy Zasobów również zakończyło się kodem 137. Docker w próbie pełnego restartu nie zgłosił braku pamięci. |
 | Skutek i ryzyko | Zatrzymanie projektu trwało 4969 ms. Wymuszone zakończenie może przerwać pracę między zapisem wyniku a potwierdzeniem wiadomości. Wtedy broker może dostarczyć ją ponownie. W próbie po restarcie nie wykryto zmian danych. |
 | Warunek zamknięcia usterki | Trzy procesy kończą pracę z kodem 0, po starcie wracają odbiorcy, a zawartość tabel pozostaje zgodna. Należy też ponowić próbę przerwy w obsłudze zamówień. |
+
+Przyczynę, zmianę w kodzie i wynik ponownego wdrożenia opisano
+w [rozdziale 12](rozdzial-12-poprawki-po-wdrozeniu.md).
